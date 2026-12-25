@@ -1,6 +1,14 @@
 package eu.kanade.presentation.more.stats.data
 
+import tachiyomi.domain.reading.model.ReadingActivity
+
 sealed interface StatsData {
+
+    data class Reading(
+        val activity: ReadingActivity,
+        val finishedThisYear: Int,
+        val yearlyGoal: Int,
+    ) : StatsData
 
     data class Overview(
         val libraryMangaCount: Int,

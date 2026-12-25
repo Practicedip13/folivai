@@ -22,6 +22,7 @@ import tachiyomi.domain.chapter.model.ChapterUpdate
 import tachiyomi.domain.chapter.model.ContentAccess
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.chapter.service.ChapterRecognition
+import tachiyomi.domain.manga.model.ContentType.Companion.TEXT_PROGRESS_MAX
 import kotlin.time.Instant
 
 @Inject
@@ -190,6 +191,15 @@ class ChapterRepositoryImpl(
         return database.chapterQueries
             .getChapterByUrlAndMangaId(mangaId = mangaId, remoteUrl = url, mapper = ::mapChapter)
             .awaitAsOneOrNull()
+    }
+
+    override fun getTextProgressAsFlow(): Flow<Map<Long, Float>> {
+        return database.chapterQueries
+            .getTextProgress { mangaId, progress ->
+                mangaId to (progress / TEXT_PROGRESS_MAX).toFloat().coerceIn(0f, 1f)
+            }
+            .subscribeToList()
+            .map { it.toMap() }
     }
 
     private fun mapChapter(

@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.presentation.more.settings.screen.SettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
+import eu.kanade.presentation.more.settings.screen.SettingsBooksScreen
 import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDownloadScreen
@@ -24,28 +25,32 @@ import eu.kanade.presentation.more.settings.screen.debug.BackupSchemaScreen
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionFilterScreen
+import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.browse.migration.manga.MigrateMangaScreen
 import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSearchScreen
 import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSourceSearchScreen
+import eu.kanade.tachiyomi.ui.browse.migration.sources.MigrateSourcesScreen
 import eu.kanade.tachiyomi.ui.browse.source.SourcesFilterScreen
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
+import eu.kanade.tachiyomi.ui.dictionary.DictionaryScreen
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
+import eu.kanade.tachiyomi.ui.history.HistoryScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesScreen
 import eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialog
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
+import eu.kanade.tachiyomi.ui.notebook.NotebookScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewScreen
 import mihon.feature.migration.config.MigrationConfigScreen
 import mihon.feature.migration.list.MigrationListScreen
-import mihon.feature.support.SupportUsScreen
 import mihon.feature.upcoming.UpcomingScreen
 
 fun EntryProviderScope<NavKey>.appEntries() {
@@ -96,6 +101,12 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<ExtensionDetailsRoute> { route ->
         ExtensionDetailsScreen(route.pkgName)
     }
+    entry<ExtensionsRoute> { route ->
+        ExtensionsScreen(route.showNovels)
+    }
+    entry<MigrateSourcesRoute> {
+        MigrateSourcesScreen()
+    }
     entry<ExtensionFilterRoute> {
         ExtensionFilterScreen()
     }
@@ -144,8 +155,14 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<StatsRoute> {
         StatsScreen()
     }
-    entry<SupportUsRoute>(metadata = TwoPaneSettingsScene.fullScreen()) {
-        SupportUsScreen()
+    entry<HistoryRoute> {
+        HistoryScreen()
+    }
+    entry<NotebookRoute> {
+        NotebookScreen()
+    }
+    entry<DictionaryRoute> {
+        DictionaryScreen()
     }
 
     entry<AboutRoute> {
@@ -187,6 +204,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SettingsAppearanceScreen> {
         SettingsAppearanceScreen.Content()
+    }
+    entry<SettingsBooksScreen> {
+        SettingsBooksScreen.Content()
     }
     entry<SettingsBrowseScreen> {
         SettingsBrowseScreen.Content()

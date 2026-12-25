@@ -8,11 +8,11 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.chapter.model.toSChapter
 import eu.kanade.domain.manga.model.getComicInfo
 import eu.kanade.tachiyomi.data.download.model.Download
-import eu.kanade.tachiyomi.data.library.LibraryUpdateNotifier
-import eu.kanade.tachiyomi.data.notification.NotificationHandler
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.novel.ChapterText
+import eu.kanade.tachiyomi.source.novel.TextSource
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.DiskUtil.NOMEDIA_FILE
@@ -394,7 +394,6 @@ class Downloader(
                             context.stringResource(MR.strings.app_name),
                         ),
                         WARNING_NOTIF_TIMEOUT_MS,
-                        NotificationHandler.openUrl(context, LibraryUpdateNotifier.HELP_WARNING_URL),
                     )
                 }
                 return true
@@ -447,50 +446,13 @@ class Downloader(
         val tmpDir = mangaDir.createDirectory(chapterDirname + TMP_DIR_SUFFIX)!!
 
         try {
-            // If the page list already exists, start from the file
-            val pageList = download.pages ?: run {
-                // Otherwise, pull page list from network and add them to download object
-                val pages = download.source.getPageList(download.chapter.toSChapter())
-
-                if (pages.isEmpty()) {
-                    throw Exception(context.stringResource(MR.strings.page_list_empty_error))
-                }
-                // Don't trust index from source
-                val reIndexedPages = pages.mapIndexed { index, page ->
-                    Page(index, page.url, page.imageUrl, page.musicKey)
-                }
-                download.pages = reIndexedPages
-                reIndexedPages
+            val source = download.source
+            val isSaved = if (source is TextSource) {
+                saveText(source, download, tmpDir)
+            } else {
+                savePages(download, slots, pagesStarted, tmpDir)
             }
-
-            download.status = Download.State.DOWNLOADING
-
-            // Start downloading images, consider we can have downloaded images already
-            coroutineScope {
-                pageList.forEachIndexed { index, page ->
-                    slots.acquire()
-                    // Released on completion, since a page canceled before it starts never runs its body
-                    launch(Dispatchers.IO) {
-                        // Fetch image URL if necessary
-                        if (page.imageUrl.isNullOrEmpty()) {
-                            page.status = Page.State.LoadPage
-                            try {
-                                page.imageUrl = download.source.getImageUrl(page)
-                            } catch (e: Throwable) {
-                                page.status = Page.State.Error(e)
-                            }
-                        }
-
-                        getOrDownloadImage(page, index + 1, download, tmpDir)
-                        notifier.onProgressChange(download)
-                    }.invokeOnCompletion { slots.release() }
-                }
-                pagesStarted.complete(Unit)
-            }
-
-            // Do after download completes
-
-            if (!isDownloadSuccessful(download, tmpDir)) {
+            if (!isSaved) {
                 download.status = Download.State.ERROR
                 return
             }
@@ -503,7 +465,7 @@ class Downloader(
             )
 
             // Only rename the directory if it's downloaded
-            if (downloadPreferences.saveChaptersAsCBZ.get()) {
+            if (source !is TextSource && downloadPreferences.saveChaptersAsCBZ.get()) {
                 archiveChapter(mangaDir, chapterDirname, tmpDir)
             } else {
                 tmpDir.renameTo(chapterDirname)
@@ -520,6 +482,81 @@ class Downloader(
             download.status = Download.State.ERROR
             notifier.onError(error.message, download.chapter.name, download.manga.title, download.manga.id)
         }
+    }
+
+    /**
+     * @return whether every page was saved.
+     */
+    private suspend fun savePages(
+        download: Download,
+        slots: Semaphore,
+        pagesStarted: CompletableDeferred<Unit>,
+        tmpDir: UniFile,
+    ): Boolean {
+        // If the page list already exists, start from the file
+        val pageList = download.pages ?: run {
+            // Otherwise, pull page list from network and add them to download object
+            val pages = download.source.getPageList(download.chapter.toSChapter())
+
+            if (pages.isEmpty()) {
+                throw Exception(context.stringResource(MR.strings.page_list_empty_error))
+            }
+            // Don't trust index from source
+            val reIndexedPages = pages.mapIndexed { index, page ->
+                Page(index, page.url, page.imageUrl, page.musicKey)
+            }
+            download.pages = reIndexedPages
+            reIndexedPages
+        }
+
+        download.status = Download.State.DOWNLOADING
+
+        // Start downloading images, consider we can have downloaded images already
+        coroutineScope {
+            pageList.forEachIndexed { index, page ->
+                slots.acquire()
+                // Released on completion, since a page canceled before it starts never runs its body
+                launch(Dispatchers.IO) {
+                    // Fetch image URL if necessary
+                    if (page.imageUrl.isNullOrEmpty()) {
+                        page.status = Page.State.LoadPage
+                        try {
+                            page.imageUrl = download.source.getImageUrl(page)
+                        } catch (e: Throwable) {
+                            page.status = Page.State.Error(e)
+                        }
+                    }
+
+                    getOrDownloadImage(page, index + 1, download, tmpDir)
+                    notifier.onProgressChange(download)
+                }.invokeOnCompletion { slots.release() }
+            }
+            pagesStarted.complete(Unit)
+        }
+
+        return isDownloadSuccessful(download, tmpDir)
+    }
+
+    /**
+     * Saves a chapter that has no pages as one file. The next one of the source only starts after this one, since
+     * sites that serve text block those who ask for many chapters at once.
+     */
+    private suspend fun saveText(source: TextSource, download: Download, tmpDir: UniFile): Boolean {
+        val page = Page(index = 0, url = "", imageUrl = null, musicKey = null)
+        download.pages = listOf(page)
+        download.status = Download.State.DOWNLOADING
+
+        val chapter = download.chapter.toSChapter()
+        val html = source.getChapterHtml(chapter)
+        if (html.isBlank()) throw Exception(context.stringResource(MR.strings.text_reader_empty))
+        val text = ChapterText(html, source.getChapterUrl(chapter), source).withImages()
+        tmpDir.findFile(CHAPTER_TEXT_FILE)?.delete()
+        tmpDir.createFile(CHAPTER_TEXT_FILE)!!.openOutputStream().use { it.write(text.toByteArray()) }
+
+        page.status = Page.State.Ready
+        notifier.onProgressChange(download)
+        delay(TEXT_DOWNLOAD_PAUSE)
+        return true
     }
 
     /**
@@ -853,6 +890,10 @@ class Downloader(
 
     companion object {
         const val TMP_DIR_SUFFIX = "_tmp"
+
+        /** What a chapter that has no pages is saved as. */
+        const val CHAPTER_TEXT_FILE = "chapter.html"
+        private val TEXT_DOWNLOAD_PAUSE = 1.seconds
         const val WARNING_NOTIF_TIMEOUT_MS = 30_000L
         const val CHAPTERS_PER_SOURCE_QUEUE_WARNING_THRESHOLD = 15
         private const val DOWNLOADS_QUEUED_WARNING_THRESHOLD = 30

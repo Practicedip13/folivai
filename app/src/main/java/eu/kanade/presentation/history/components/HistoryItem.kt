@@ -21,13 +21,14 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.manga.components.MangaCover
-import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import eu.kanade.presentation.theme.FolivaiPreviewTheme
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.util.lang.toTimestampString
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Favorite
 import tachiyomi.domain.history.model.HistoryWithRelations
+import tachiyomi.domain.source.model.BookSourceIds
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -56,6 +57,7 @@ fun HistoryItem(
         MangaCover.Book(
             modifier = Modifier.fillMaxHeight(),
             data = history.coverData,
+            title = history.title,
             onClick = onClickCover,
         )
         Column(
@@ -75,7 +77,7 @@ fun HistoryItem(
                 history.readAt?.toTimestampString(timeFormatter) ?: ""
             }
             Text(
-                text = if (history.chapterNumber > -1) {
+                text = if (history.chapterNumber > -1 && history.coverData.sourceId !in BookSourceIds.all) {
                     stringResource(
                         MR.strings.recent_manga_time,
                         formatChapterNumber(history.chapterNumber),
@@ -115,7 +117,7 @@ private fun HistoryItemPreviews(
     @PreviewParameter(HistoryWithRelationsProvider::class)
     historyWithRelations: HistoryWithRelations,
 ) {
-    TachiyomiPreviewTheme {
+    FolivaiPreviewTheme {
         Surface {
             HistoryItem(
                 history = historyWithRelations,

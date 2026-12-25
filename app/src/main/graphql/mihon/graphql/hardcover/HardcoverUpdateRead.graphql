@@ -1,0 +1,14 @@
+mutation HardcoverUpdateRead(
+  $id: Int!,
+  $progress_pages: Int!,
+  $started_at: date,
+  $finished_at: date,
+) {
+  update_user_book_read(
+    id: $id,
+    object: { progress_pages: $progress_pages, started_at: $started_at, finished_at: $finished_at },
+  ) {
+    id
+    error
+  }
+}

@@ -26,6 +26,7 @@ import eu.kanade.presentation.manga.ChapterSettingsDialog
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.presentation.manga.EditCoverAction
 import eu.kanade.presentation.manga.MangaScreen
+import eu.kanade.presentation.manga.components.ContentTypeDialog
 import eu.kanade.presentation.manga.components.DeleteChaptersDialog
 import eu.kanade.presentation.manga.components.MangaCoverDialog
 import eu.kanade.presentation.manga.components.ScanlatorFilterDialog
@@ -141,7 +142,9 @@ fun MangaScreen(
             )
         }.takeIf { isHttpSource },
         onTrackingClicked = {
-            if (!successState.hasLoggedInTrackers) {
+            if (!successState.hasLoggedInTrackers && !viewModel.canBeTracked(successState.manga.contentType)) {
+                context.toast(MR.strings.tracking_not_available)
+            } else if (!successState.hasLoggedInTrackers) {
                 navigator.openSettings(SettingsTrackingScreen, isTabletUi)
             } else {
                 navigator.push(
@@ -169,6 +172,8 @@ fun MangaScreen(
             navigator.push(MigrationConfigRoute(successState.manga.id))
         }.takeIf { successState.manga.favorite },
         onEditNotesClicked = { navigator.push(MangaNotesRoute(mangaId = successState.manga.id)) },
+        onRate = viewModel::rate,
+        onChangeTypeClicked = viewModel::showContentTypeDialog,
         onMultiBookmarkClicked = viewModel::bookmarkChapters,
         onMultiMarkAsReadClicked = viewModel::markChaptersRead,
         onMarkPreviousAsReadClicked = viewModel::markPreviousChapterRead,
@@ -201,6 +206,13 @@ fun MangaScreen(
                 onConfirm = { include, _ ->
                     viewModel.moveMangaToCategoriesAndAddToLibrary(dialog.manga, include)
                 },
+            )
+        }
+        MangaViewModel.Dialog.ContentTypePicker -> {
+            ContentTypeDialog(
+                selected = successState.manga.contentType,
+                onDismissRequest = onDismissRequest,
+                onSelect = viewModel::setContentType,
             )
         }
         is MangaViewModel.Dialog.DeleteChapters -> {

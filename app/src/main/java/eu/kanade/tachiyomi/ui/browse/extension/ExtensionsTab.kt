@@ -13,6 +13,7 @@ import eu.kanade.presentation.browse.PrivateExtensionUninstallDialog
 import eu.kanade.presentation.browse.UnsupportedExtensionDialog
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
+import eu.kanade.presentation.util.libraryTitleRes
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.util.system.isPackageInstalled
@@ -21,6 +22,7 @@ import mihon.core.navigation.ExtensionFilterRoute
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.WebViewRoute
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -43,7 +45,7 @@ fun extensionsTab(
     }
 
     return TabContent(
-        titleRes = MR.strings.label_extensions,
+        titleRes = ContentType.Manga.libraryTitleRes,
         badgeNumber = updatesCount.takeIf { it > 0 },
         searchEnabled = true,
         actions = listOf(

@@ -95,6 +95,7 @@ import mihon.icons.materialsymbols.roundedfilled.Delete
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.GetManga
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.DeleteTrack
 import tachiyomi.domain.track.interactor.GetTracks
@@ -306,11 +307,14 @@ class TrackInfoDialogHomeViewModel(
     private suspend fun List<Track>.mapToTrackItem(): List<TrackItem> {
         val loggedInTrackers = trackerManager.loggedInTrackers()
         val source = sourceManager.getOrStub(sourceId)
+        val contentType = getManga.await(mangaId)?.contentType ?: ContentType.Manga
         return loggedInTrackers
             // Map to TrackItem
             .map { service -> TrackItem(find { it.trackerId == service.id }, service) }
             // Show only if the service supports this manga's source
             .filter { (it.tracker as? EnhancedTracker)?.accept(source) ?: true }
+            // An entry tracked before its type changed can still be updated and removed
+            .filter { it.track != null || contentType in it.tracker.supportedContentTypes }
     }
 
     @Immutable
@@ -409,6 +413,7 @@ fun TrackChapterSelectorScreen(track: Track, serviceId: Long) {
             navigator.pop()
         },
         onDismissRequest = navigator::pop,
+        title = stringResource(if (viewModel.tracker.tracksPages) MR.strings.track_pages else MR.strings.chapters),
     )
 }
 
@@ -808,6 +813,7 @@ class TrackerSearchViewModel(
     @Assisted initialQuery: String,
     @Assisted private val trackerId: Long,
     @AppCoroutineScope private val appScope: CoroutineScope,
+    private val getManga: GetManga,
     trackerManager: TrackerManager,
 ) : ViewModel() {
 
@@ -847,7 +853,8 @@ class TrackerSearchViewModel(
 
             val result = withContext(Dispatchers.IO) {
                 try {
-                    val results = tracker.search(query).distinctBy { it.remote_id }
+                    val contentType = getManga.await(mangaId)?.contentType ?: ContentType.Manga
+                    val results = tracker.search(query, contentType).distinctBy { it.remote_id }
                     Result.success(results)
                 } catch (e: Throwable) {
                     if (e is CancellationException) throw e

@@ -1,0 +1,39 @@
+CREATE TABLE reading_session(
+    id INTEGER NOT NULL PRIMARY KEY,
+    manga_id INTEGER NOT NULL,
+    read_at INTEGER NOT NULL,
+    duration INTEGER NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);
+
+CREATE INDEX reading_session_manga_id_index ON reading_session(manga_id);
+CREATE INDEX reading_session_read_at_index ON reading_session(read_at);
+
+CREATE TABLE highlight(
+    id INTEGER NOT NULL PRIMARY KEY,
+    manga_id INTEGER NOT NULL,
+    chapter_id INTEGER NOT NULL,
+    section INTEGER,
+    start_offset INTEGER,
+    end_offset INTEGER,
+    progress INTEGER NOT NULL,
+    quote TEXT NOT NULL,
+    note TEXT NOT NULL,
+    color INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE,
+    FOREIGN KEY(chapter_id) REFERENCES chapter (id)
+    ON DELETE CASCADE
+);
+
+CREATE INDEX highlight_manga_id_index ON highlight(manga_id);
+CREATE INDEX highlight_chapter_id_index ON highlight(chapter_id);
+
+CREATE TABLE paper_book(
+    manga_id INTEGER NOT NULL PRIMARY KEY,
+    page_count INTEGER NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);

@@ -32,11 +32,23 @@ import kotlin.time.toDuration
 fun StatsScreenContent(
     state: StatsScreenState.Success,
     paddingValues: PaddingValues,
+    onYearlyGoalChange: (Int) -> Unit,
 ) {
     LazyColumn(
         contentPadding = paddingValues,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
+        item {
+            ReadingDaysSection(state.reading)
+        }
+        item {
+            YearlyGoalSection(state.reading, onYearlyGoalChange)
+        }
+        if (state.reading.activity.timeByType.isNotEmpty()) {
+            item {
+                TimeByTypeSection(state.reading)
+            }
+        }
         item {
             OverviewSection(state.overview)
         }

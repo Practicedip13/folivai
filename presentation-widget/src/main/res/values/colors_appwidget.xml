@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="appwidget_background">@color/tachiyomi_surface</color>
+    <color name="appwidget_background">@color/folivai_surface</color>
     <color name="appwidget_coverscreen_background">#00000000</color>
-    <color name="appwidget_secondary_container">@color/tachiyomi_secondaryContainer</color>
-    <color name="appwidget_on_secondary_container">@color/tachiyomi_onSecondaryContainer</color>
+    <color name="appwidget_secondary_container">@color/folivai_secondaryContainer</color>
+    <color name="appwidget_on_secondary_container">@color/folivai_onSecondaryContainer</color>
+
+    <color name="appwidget_reading_background">@color/folivai_surfaceContainer</color>
+    <color name="appwidget_reading_text">@color/folivai_onSurface</color>
+    <color name="appwidget_reading_text_secondary">@color/folivai_onSurfaceVariant</color>
+    <color name="appwidget_reading_accent">@color/folivai_primary</color>
+    <color name="appwidget_reading_track">@color/folivai_surfaceVariant</color>
 </resources>

@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.track.interactor.UpsertTrack
 import tachiyomi.domain.track.model.Track as DomainTrack
 
@@ -43,6 +44,10 @@ abstract class BaseTracker(
     override val supportsReadingDates: Boolean = false
 
     override val supportsPrivateTracking: Boolean = false
+
+    override val supportedContentTypes: Set<ContentType> = setOf(ContentType.Manga, ContentType.Novel)
+
+    override val tracksPages: Boolean = false
 
     // TODO: Store all scores as 10 point in the future maybe?
     override fun get10PointScore(track: DomainTrack): Double {

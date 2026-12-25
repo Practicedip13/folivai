@@ -125,6 +125,7 @@ class MigrateMangaUseCase(
                 favoriteAt = current.favoriteAt?.takeIf { replace } ?: Clock.System.now()
                 chapterFlags = current.chapterFlags
                 viewerFlags = current.viewerFlags
+                contentType = current.contentType
                 if (MigrationFlag.NOTES in flags) notes = current.notes
             }
 

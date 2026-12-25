@@ -37,6 +37,7 @@ internal fun LibraryCompactGrid(
             MangaCompactGridItem(
                 isSelected = manga.id in selection,
                 title = manga.title.takeIf { showTitle },
+                progress = libraryItem.progress,
                 coverData = MangaCover(
                     mangaId = manga.id,
                     sourceId = manga.source,

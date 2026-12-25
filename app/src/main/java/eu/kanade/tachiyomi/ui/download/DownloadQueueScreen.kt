@@ -183,22 +183,16 @@ fun DownloadQueueScreen() {
         },
         floatingActionButton = {
             val isRunning by viewModel.isDownloaderRunning.collectAsStateWithLifecycle()
+            val label = stringResource(if (isRunning) MR.strings.action_pause else MR.strings.action_resume)
             SmallExtendedFloatingActionButton(
-                text = {
-                    val id = if (isRunning) {
-                        MR.strings.action_pause
-                    } else {
-                        MR.strings.action_resume
-                    }
-                    Text(text = stringResource(id))
-                },
+                text = { Text(text = label) },
                 icon = {
                     val icon = if (isRunning) {
                         MaterialSymbols.RoundedFilled.Pause
                     } else {
                         MaterialSymbols.RoundedFilled.PlayArrow
                     }
-                    Icon(imageVector = icon, contentDescription = null)
+                    Icon(imageVector = icon, contentDescription = label)
                 },
                 onClick = {
                     if (isRunning) {

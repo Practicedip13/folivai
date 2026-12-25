@@ -1,0 +1,9 @@
+mutation HardcoverAddBook(
+  $book_id: Int!,
+  $status_id: Int!,
+) {
+  insert_user_book(object: { book_id: $book_id, status_id: $status_id }) {
+    id
+    error
+  }
+}

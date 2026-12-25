@@ -35,4 +35,7 @@ interface ChapterRepository {
     suspend fun getChapterByMangaIdAsFlow(mangaId: Long, applyScanlatorFilter: Boolean = false): Flow<List<Chapter>>
 
     suspend fun getChapterByUrlAndMangaId(url: String, mangaId: Long): Chapter?
+
+    /** How much is read of each novel and book in the library, from 0 to 1. */
+    fun getTextProgressAsFlow(): Flow<Map<Long, Float>>
 }

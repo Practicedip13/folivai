@@ -1,10 +1,11 @@
 package eu.kanade.presentation.more.settings
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
+import eu.kanade.presentation.more.settings.widget.cardSegment
 import kotlinx.coroutines.delay
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import kotlin.time.Duration.Companion.seconds
@@ -60,11 +62,15 @@ fun PreferenceScreen(
                             )
                         }
                     }
-                    items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
+                    itemsIndexed(preference.preferenceItems) { index, item ->
+                        val before = preference.preferenceItems.take(index).count { it.visible }
+                        val after = preference.preferenceItems.drop(index + 1).count { it.visible }
+                        Box(Modifier.cardSegment(before, before + 1 + after)) {
+                            PreferenceItem(
+                                item = item,
+                                highlightKey = highlightKey,
+                            )
+                        }
                     }
                     item {
                         if (i < items.lastIndex) {
@@ -75,10 +81,19 @@ fun PreferenceScreen(
 
                 // Create Preference Item
                 is Preference.PreferenceItem<*, *> -> item {
-                    PreferenceItem(
-                        item = preference,
-                        highlightKey = highlightKey,
-                    )
+                    // Those next to each other outside of a group share a card too
+                    val before = items.take(i).takeLastWhile {
+                        it is Preference.PreferenceItem<*, *>
+                    }.count { it.visible }
+                    val after = items.drop(i + 1).takeWhile {
+                        it is Preference.PreferenceItem<*, *>
+                    }.count { it.visible }
+                    Box(Modifier.cardSegment(before, before + 1 + after)) {
+                        PreferenceItem(
+                            item = preference,
+                            highlightKey = highlightKey,
+                        )
+                    }
                 }
             }
         }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="folivai_primary">#9BD3A9</color>
+    <color name="folivai_onPrimary">#0B3820</color>
+    <color name="folivai_primaryContainer">#255236</color>
+    <color name="folivai_onPrimaryContainer">#BFEBC9</color>
+    <color name="folivai_inversePrimary">#2C6442</color>
+    <color name="folivai_secondary">#9BD3A9</color>
+    <color name="folivai_onSecondary">#0B3820</color>
+    <color name="folivai_secondaryContainer">#2F4A37</color>
+    <color name="folivai_onSecondaryContainer">#C6E8CD</color>
+    <color name="folivai_tertiary">#F0BE6D</color>
+    <color name="folivai_onTertiary">#442B00</color>
+    <color name="folivai_tertiaryContainer">#5E4004</color>
+    <color name="folivai_onTertiaryContainer">#FFDDA9</color>
+    <color name="folivai_background">#141812</color>
+    <color name="folivai_onBackground">#E9E5D8</color>
+    <color name="folivai_surface">#141812</color>
+    <color name="folivai_onSurface">#E9E5D8</color>
+    <color name="folivai_surfaceVariant">#2B3128</color>
+    <color name="folivai_onSurfaceVariant">#C7C8B9</color>
+    <color name="folivai_surfaceTint">#9BD3A9</color>
+    <color name="folivai_inverseSurface">#E9E5D8</color>
+    <color name="folivai_inverseOnSurface">#30332B</color>
+    <color name="folivai_error">#F2B8B5</color>
+    <color name="folivai_onError">#601410</color>
+    <color name="folivai_errorContainer">#8C1D18</color>
+    <color name="folivai_onErrorContainer">#F9DEDC</color>
+    <color name="folivai_outline">#919385</color>
+    <color name="folivai_outlineVariant">#454A3F</color>
+    <color name="folivai_surfaceContainerLowest">#0F120D</color>
+    <color name="folivai_surfaceContainerLow">#1B2019</color>
+    <color name="folivai_surfaceContainer">#20261D</color>
+    <color name="folivai_surfaceContainerHigh">#2A3127</color>
+    <color name="folivai_surfaceContainerHighest">#353C31</color>
+</resources>

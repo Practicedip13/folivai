@@ -32,6 +32,19 @@ class ArchiveReader(pfd: ParcelFileDescriptor) : Closeable {
         return null
     }
 
+    /** Goes through the archive once, where [getInputStream] looks for its entry from the start every time. */
+    fun readEach(entryNames: Set<String>, block: (name: String, bytes: ByteArray) -> Unit) {
+        ArchiveInputStream(address, size).use { archive ->
+            var remaining = entryNames.size
+            while (remaining > 0) {
+                val name = archive.getNextEntry()?.name ?: break
+                if (name !in entryNames) continue
+                block(name, archive.readBytes())
+                remaining--
+            }
+        }
+    }
+
     override fun close() {
         Os.munmap(address, size)
     }

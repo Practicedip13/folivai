@@ -33,6 +33,14 @@ fun Uri.toShareIntent(context: Context, type: String = "image/*", message: Strin
     }
 }
 
+fun Context.shareText(text: String, title: String) {
+    val shareIntent = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_TEXT, text)
+        .putExtra(Intent.EXTRA_SUBJECT, title)
+    startActivity(Intent.createChooser(shareIntent, title))
+}
+
 inline fun <reified T> Intent.getParcelableExtraCompat(name: String): T? {
     return IntentCompat.getParcelableExtra(this, name, T::class.java)
 }

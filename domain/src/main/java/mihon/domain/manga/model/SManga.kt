@@ -2,6 +2,7 @@ package mihon.domain.manga.model
 
 import eu.kanade.tachiyomi.source.model.SManga
 import tachiyomi.domain.manga.model.ContentRating
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.manga.model.ExternalLink
 import tachiyomi.domain.manga.model.ExtraInfo
 import tachiyomi.domain.manga.model.Manga
@@ -10,6 +11,8 @@ import tachiyomi.domain.manga.model.MangaStats
 import tachiyomi.domain.manga.model.MangaStatus
 import tachiyomi.domain.manga.model.MangaTracker
 import tachiyomi.domain.manga.model.PreferredReadingMode
+import tachiyomi.domain.source.model.BookSourceIds
+import tachiyomi.domain.source.model.NovelSourceIds
 
 fun SManga.toDomainManga(sourceId: Long): Manga {
     return Manga.create().copy(
@@ -36,6 +39,11 @@ fun SManga.toDomainManga(sourceId: Long): Manga {
         initialized = initialized,
         memo = memo,
         source = sourceId,
+        contentType = when (sourceId) {
+            in BookSourceIds.all -> ContentType.Book
+            in NovelSourceIds -> ContentType.Novel
+            else -> ContentType.Manga
+        },
     )
 }
 

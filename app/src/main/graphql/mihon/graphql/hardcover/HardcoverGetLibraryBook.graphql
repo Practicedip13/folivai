@@ -1,0 +1,28 @@
+query HardcoverGetLibraryBook(
+  $book_id: Int!,
+) {
+  me {
+    user_books(where: { book_id: { _eq: $book_id } }, limit: 1) {
+      id
+      status_id
+      rating
+      edition {
+        pages
+      }
+      book {
+        title
+        slug
+        pages
+      }
+      user_book_reads(order_by: [{ id: desc }], limit: 1) {
+        id
+        progress_pages
+        started_at
+        finished_at
+        edition {
+          pages
+        }
+      }
+    }
+  }
+}

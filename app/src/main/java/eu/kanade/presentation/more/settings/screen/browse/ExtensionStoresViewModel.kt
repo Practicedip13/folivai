@@ -9,6 +9,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.source.novel.NovelPluginManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,6 +36,7 @@ class ExtensionStoresViewModel(
     private val removeExtensionStore: RemoveExtensionStore,
     private val updateExtensionStores: UpdateExtensionStores,
     private val extensionManager: ExtensionManager,
+    private val novelPluginManager: NovelPluginManager,
 ) : ViewModel() {
 
     private val dialog = MutableStateFlow<ExtensionStoreDialog?>(null)
@@ -62,7 +64,12 @@ class ExtensionStoresViewModel(
                     else -> it
                 }
             }
-            addExtensionStore(baseUrl)
+            val result = if (NovelPluginManager.isRepository(baseUrl)) {
+                runCatching { novelPluginManager.addRepository(baseUrl) }
+            } else {
+                addExtensionStore(baseUrl)
+            }
+            result
                 .onSuccess {
                     extensionManager.findAvailableExtensions()
                     dismissDialog()

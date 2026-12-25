@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import tachiyomi.domain.backup.model.RestoredHighlight
 import tachiyomi.domain.backup.model.RestoredHistory
 import tachiyomi.domain.backup.model.RestoredManga
 import tachiyomi.domain.backup.repository.RestoreRepository
@@ -12,6 +13,8 @@ import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.manga.interactor.FetchInterval
 import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 @Inject
 class MangaRestorer(
@@ -56,6 +59,12 @@ class MangaRestorer(
                 },
                 tracks = backupManga.tracking.map { it.getTrackImpl() },
                 excludedScanlators = backupManga.excludedScanlators,
+                readingSessions = backupManga.readingSessions.map {
+                    Instant.fromEpochMilliseconds(it.readAt) to it.duration.milliseconds
+                },
+                highlights = backupManga.highlights.map { RestoredHighlight(it.chapterUrl, it.toHighlight()) },
+                pageCount = backupManga.pageCount,
+                halfStars = backupManga.halfStars,
             )
         }
 

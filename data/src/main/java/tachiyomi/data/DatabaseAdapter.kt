@@ -8,7 +8,9 @@ import mihon.core.common.extensions.toByteArray
 import mihon.core.common.extensions.toJsonObject
 import tachiyomi.domain.chapter.model.ChapterStats
 import tachiyomi.domain.chapter.model.ChapterThumbnail
+import tachiyomi.domain.highlight.model.HighlightColor
 import tachiyomi.domain.manga.model.ContentRating
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.manga.model.ExternalLink
 import tachiyomi.domain.manga.model.ExtraInfo
 import tachiyomi.domain.manga.model.MangaRating
@@ -38,6 +40,18 @@ object UpdateStrategyColumnAdapter : ColumnAdapter<UpdateStrategy, Long> {
         UpdateStrategy.entries.getOrElse(databaseValue.toInt()) { UpdateStrategy.ALWAYS_UPDATE }
 
     override fun encode(value: UpdateStrategy): Long = value.ordinal.toLong()
+}
+
+object ContentTypeColumnAdapter : ColumnAdapter<ContentType, Long> {
+    override fun decode(databaseValue: Long): ContentType =
+        ContentType.fromCode(databaseValue.toInt()) ?: ContentType.Manga
+
+    override fun encode(value: ContentType): Long = value.code.toLong()
+}
+
+object HighlightColorColumnAdapter : ColumnAdapter<HighlightColor, Long> {
+    override fun decode(databaseValue: Long): HighlightColor = HighlightColor.fromCode(databaseValue.toInt())
+    override fun encode(value: HighlightColor): Long = value.code.toLong()
 }
 
 object ContentRatingColumnAdapter : ColumnAdapter<ContentRating, Long> {

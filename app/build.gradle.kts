@@ -35,13 +35,21 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.mihon"
+        applicationId = "app.folivai"
 
         versionCode = 39
         versionName = "0.21.3"
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
+
+        val dropboxAppKey = providers.gradleProperty("folivai.dropboxAppKey").getOrElse("")
+        buildConfigField("String", "DROPBOX_APP_KEY", "\"$dropboxAppKey\"")
+        // Dropbox sends the user back to a link with the key in it
+        manifestPlaceholders["dropboxScheme"] = "db-${dropboxAppKey.ifEmpty { "unset" }}"
+
+        val hardcoverClientId = providers.gradleProperty("folivai.hardcoverClientId").getOrElse("")
+        buildConfigField("String", "HARDCOVER_CLIENT_ID", "\"$hardcoverClientId\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -160,6 +168,11 @@ android {
         }
     }
 
+    androidResources {
+        // Read in place, from inside the app
+        noCompress += "dat"
+    }
+
     dependenciesInfo {
         includeInApk = Config.includeDependencyInfo
         includeInBundle = Config.includeDependencyInfo
@@ -274,6 +287,9 @@ dependencies {
     // HTML parser
     implementation(libs.jsoup)
 
+    // Novel extensions
+    implementation(libs.quickJs)
+
     // Disk
     implementation(libs.unifile)
 
@@ -322,7 +338,6 @@ dependencies {
 
     // GraphQL generation
     implementation(libs.apollo)
-    implementation(libs.apollo.adapters)
 
     // Tests
     testImplementation(libs.bundles.test)
@@ -351,57 +366,17 @@ apollo {
         mapScalarToKotlinString("CountryCode")
     }
 
-    service("kitsu") {
-        packageName.set("mihon.graphql.kitsu")
-        val srcDir = "$schemaBasePath/kitsu"
+    service("hardcover") {
+        packageName.set("mihon.graphql.hardcover")
+        val srcDir = "$schemaBasePath/hardcover"
         srcDir(file(srcDir))
-        android.defaultConfig.versionCode
+        // https://github.com/hardcoverapp/hardcover-docs/blob/main/schema.graphql
+        schemaFile.set(file("$srcDir/hardcover.graphqls"))
 
-        introspection {
-            // Kitsu doesn't like requests without a UA
-            headers.put(
-                "User-Agent",
-                "Mihon v${android.defaultConfig.versionName} (${android.defaultConfig.applicationId})",
-            )
-            endpointUrl.set("https://kitsu.app/api/graphql")
-            schemaFile.set(file("$srcDir/kitsu.graphqls"))
-        }
-
-        // A date, expressed as an ISO8601 string
-        mapScalarToKotlinString("Date")
-        // An ISO 8601-encoded datetime
-        mapScalar("ISO8601DateTime", "kotlin.time.Instant", "com.apollographql.adapter.core.KotlinInstantAdapter")
-        // A loose key-value map in GraphQL
-        mapScalar(
-            "Map",
-            "kotlin.collections.Map<String, Any?>",
-            "mihon.graphql.kitsu.adapter.KitsuMapAdapter",
-        )
-    }
-
-    service("shikimori") {
-        packageName.set("mihon.graphql.shikimori")
-        val srcDir = "$schemaBasePath/shikimori"
-        srcDir(file(srcDir))
-
-        introspection {
-            endpointUrl.set("https://shikimori.io/api/graphql")
-            schemaFile.set(file("$srcDir/shikimori.graphqls"))
-        }
-
-        // An ISO 8601-encoded date
-        mapScalarToKotlinString("ISO8601Date")
-    }
-
-    service("suwayomi") {
-        packageName.set("mihon.graphql.suwayomi")
-        val srcDir = "$schemaBasePath/suwayomi"
-        srcDir(file(srcDir))
-
-        introspection {
-            endpointUrl.set("http://localhost:4567/api/graphql")
-            schemaFile.set(file("$srcDir/suwayomi.graphqls"))
-        }
+        mapScalarToKotlinDouble("numeric")
+        mapScalarToKotlinString("date")
+        mapScalarToKotlinString("citext")
+        mapScalarToKotlinAny("jsonb")
     }
 }
 
@@ -412,6 +387,12 @@ val currentTime = getCurrentTime()
 
 fun ApplicationVariant.buildConfigField(type: String, name: String, value: Provider<String>) {
     buildConfigFields?.put(name, value.map { BuildConfigField(type, it, null) })
+}
+
+aboutLibraries {
+    collect {
+        configPath = file("config")
+    }
 }
 
 androidComponents {

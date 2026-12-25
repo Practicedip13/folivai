@@ -1,30 +1,48 @@
 package eu.kanade.presentation.more
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.more.settings.widget.PreferenceIcon
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.cardSegment
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.CloudOff
+import mihon.icons.materialsymbols.rounded.Dictionary
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
+import mihon.icons.materialsymbols.rounded.FormatQuote
+import mihon.icons.materialsymbols.rounded.History
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Storage
-import mihon.icons.materialsymbols.roundedfilled.VolunteerActivism
-import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun MoreScreen(
@@ -33,125 +51,184 @@ fun MoreScreen(
     onDownloadedOnlyChange: (Boolean) -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
+    onClickNotebook: () -> Unit,
+    onClickHistory: () -> Unit,
     onClickDownloadQueue: () -> Unit,
+    onClickDictionary: () -> Unit,
     onClickCategories: () -> Unit,
     onClickStats: () -> Unit,
     onClickDataAndStorage: () -> Unit,
     onClickSettings: () -> Unit,
-    onClickSupport: () -> Unit,
     onClickAbout: () -> Unit,
 ) {
-    val uriHandler = LocalUriHandler.current
-
-    Scaffold { contentPadding ->
-        ScrollbarLazyColumn(contentPadding = contentPadding) {
+    Scaffold(
+        topBar = { scrollBehavior ->
+            AppBar(title = stringResource(MR.strings.label_you), scrollBehavior = scrollBehavior)
+        },
+    ) { contentPadding ->
+        ScrollbarLazyColumn(
+            contentPadding = contentPadding + PaddingValues(vertical = MaterialTheme.padding.small),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
+        ) {
             item {
-                LogoHeader(
-                    iconPadding = PaddingValues(vertical = 32.dp),
-                )
+                Column(
+                    modifier = Modifier.padding(horizontal = TileSpacing),
+                    verticalArrangement = Arrangement.spacedBy(TileSpacing),
+                ) {
+                    TileRow {
+                        Tile(
+                            icon = MaterialSymbols.Rounded.FormatQuote,
+                            title = stringResource(MR.strings.label_notebook),
+                            onClick = onClickNotebook,
+                        )
+                        Tile(
+                            icon = MaterialSymbols.Rounded.QueryStats,
+                            title = stringResource(MR.strings.label_stats),
+                            onClick = onClickStats,
+                        )
+                    }
+                    TileRow {
+                        Tile(
+                            icon = MaterialSymbols.Rounded.History,
+                            title = stringResource(MR.strings.label_recent_manga),
+                            onClick = onClickHistory,
+                        )
+                        Tile(
+                            icon = MaterialSymbols.Rounded.Download,
+                            title = stringResource(MR.strings.label_download_queue),
+                            onClick = onClickDownloadQueue,
+                            subtitle = downloadQueueSummary(downloadQueueStateProvider()),
+                        )
+                    }
+                }
             }
             item {
-                SwitchPreferenceWidget(
-                    title = stringResource(MR.strings.label_downloaded_only),
-                    subtitle = stringResource(MR.strings.downloaded_only_summary),
-                    icon = MaterialSymbols.Rounded.CloudOff,
-                    checked = downloadedOnly,
-                    onCheckedChanged = onDownloadedOnlyChange,
-                )
-            }
-            item {
-                SwitchPreferenceWidget(
-                    title = stringResource(MR.strings.pref_incognito_mode),
-                    subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
-                    icon = MaterialSymbols.Rounded.Eyeglasses2,
-                    checked = incognitoMode,
-                    onCheckedChanged = onIncognitoModeChange,
-                )
-            }
-
-            item { HorizontalDivider() }
-
-            item {
-                val downloadQueueState = downloadQueueStateProvider()
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_download_queue),
-                    subtitle = when (downloadQueueState) {
-                        DownloadQueueState.Stopped -> null
-                        is DownloadQueueState.Paused -> {
-                            val pending = downloadQueueState.pending
-                            if (pending == 0) {
-                                stringResource(MR.strings.paused)
-                            } else {
-                                "${stringResource(MR.strings.paused)} • ${
-                                    pluralStringResource(
-                                        MR.plurals.download_queue_summary,
-                                        count = pending,
-                                        pending,
-                                    )
-                                }"
-                            }
-                        }
-                        is DownloadQueueState.Downloading -> {
-                            val pending = downloadQueueState.pending
-                            pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
-                        }
+                Card(
+                    {
+                        SwitchPreferenceWidget(
+                            title = stringResource(MR.strings.label_downloaded_only),
+                            subtitle = stringResource(MR.strings.downloaded_only_summary),
+                            icon = MaterialSymbols.Rounded.CloudOff,
+                            checked = downloadedOnly,
+                            onCheckedChanged = onDownloadedOnlyChange,
+                        )
                     },
-                    icon = MaterialSymbols.Rounded.Download,
-                    onPreferenceClick = onClickDownloadQueue,
+                    {
+                        SwitchPreferenceWidget(
+                            title = stringResource(MR.strings.pref_incognito_mode),
+                            subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
+                            icon = MaterialSymbols.Rounded.Eyeglasses2,
+                            checked = incognitoMode,
+                            onCheckedChanged = onIncognitoModeChange,
+                        )
+                    },
                 )
             }
             item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.categories),
-                    icon = MaterialSymbols.AutoMirroredRounded.Label,
-                    onPreferenceClick = onClickCategories,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_stats),
-                    icon = MaterialSymbols.Rounded.QueryStats,
-                    onPreferenceClick = onClickStats,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_data_storage),
-                    icon = MaterialSymbols.Rounded.Storage,
-                    onPreferenceClick = onClickDataAndStorage,
-                )
-            }
-
-            item { HorizontalDivider() }
-
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_settings),
-                    icon = MaterialSymbols.Rounded.Settings,
-                    onPreferenceClick = onClickSettings,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_support_us),
-                    icon = MaterialSymbols.RoundedFilled.VolunteerActivism,
-                    onPreferenceClick = onClickSupport,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.pref_category_about),
-                    icon = MaterialSymbols.Rounded.Info,
-                    onPreferenceClick = onClickAbout,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_help),
-                    icon = MaterialSymbols.AutoMirroredRounded.Help,
-                    onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
+                Card(
+                    {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.label_dictionary),
+                            icon = MaterialSymbols.Rounded.Dictionary,
+                            onPreferenceClick = onClickDictionary,
+                        )
+                    },
+                    {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.categories),
+                            icon = MaterialSymbols.AutoMirroredRounded.Label,
+                            onPreferenceClick = onClickCategories,
+                        )
+                    },
+                    {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.label_data_storage),
+                            icon = MaterialSymbols.Rounded.Storage,
+                            onPreferenceClick = onClickDataAndStorage,
+                        )
+                    },
+                    {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.label_settings),
+                            icon = MaterialSymbols.Rounded.Settings,
+                            onPreferenceClick = onClickSettings,
+                        )
+                    },
+                    {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.pref_category_about),
+                            icon = MaterialSymbols.Rounded.Info,
+                            onPreferenceClick = onClickAbout,
+                        )
+                    },
                 )
             }
         }
     }
 }
+
+@Composable
+private fun downloadQueueSummary(state: DownloadQueueState): String? {
+    val pending = when (state) {
+        DownloadQueueState.Stopped -> return null
+        is DownloadQueueState.Paused -> state.pending
+        is DownloadQueueState.Downloading -> state.pending
+    }
+    val count = pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
+    return if (state is DownloadQueueState.Paused) "${stringResource(MR.strings.paused)} • $count" else count
+}
+
+@Composable
+private fun Card(vararg rows: @Composable () -> Unit) {
+    Column {
+        rows.forEachIndexed { index, row ->
+            Box(Modifier.cardSegment(index, rows.size)) { row() }
+        }
+    }
+}
+
+@Composable
+private fun TileRow(tiles: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(TileSpacing),
+        content = tiles,
+    )
+}
+
+@Composable
+private fun RowScope.Tile(
+    icon: ImageVector,
+    title: String,
+    onClick: () -> Unit,
+    subtitle: String? = null,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier.padding(MaterialTheme.padding.medium),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        ) {
+            PreferenceIcon(icon)
+            Text(
+                text = title,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
+private val TileSpacing = 12.dp

@@ -2,6 +2,7 @@ package eu.kanade.presentation.util
 
 import android.content.Context
 import eu.kanade.tachiyomi.network.HttpException
+import eu.kanade.tachiyomi.source.novel.NovelPluginException
 import eu.kanade.tachiyomi.util.system.isOnline
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.data.source.NoResultsException
@@ -22,6 +23,15 @@ val Throwable.formattedMessage: String
                 }
             }
 
+            is NovelPluginException -> {
+                return if (context.isOnline()) {
+                    message.orEmpty()
+                } else {
+                    context.stringResource(
+                        MR.strings.exception_offline,
+                    )
+                }
+            }
             is NoResultsException -> return context.stringResource(MR.strings.no_results_found)
             is SourceNotInstalledException -> return context.stringResource(MR.strings.loader_not_implemented_error)
         }

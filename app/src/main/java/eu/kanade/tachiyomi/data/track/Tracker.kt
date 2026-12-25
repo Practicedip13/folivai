@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import okhttp3.OkHttpClient
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.track.model.Track as DomainTrack
 
 interface Tracker {
@@ -23,6 +24,11 @@ interface Tracker {
     val supportsReadingDates: Boolean
 
     val supportsPrivateTracking: Boolean
+
+    val supportedContentTypes: Set<ContentType>
+
+    /** Whether progress is counted in pages of the book, instead of in chapters. */
+    val tracksPages: Boolean
 
     @DrawableRes
     fun getLogo(): Int
@@ -50,7 +56,7 @@ interface Tracker {
 
     suspend fun bind(track: Track, hasReadChapters: Boolean = false): Track
 
-    suspend fun search(query: String): List<TrackSearch>
+    suspend fun search(query: String, contentType: ContentType): List<TrackSearch>
 
     suspend fun refresh(track: Track): Track
 

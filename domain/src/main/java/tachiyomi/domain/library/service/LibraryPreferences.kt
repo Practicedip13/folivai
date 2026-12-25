@@ -9,6 +9,7 @@ import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.getEnum
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibrarySort
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.manga.model.Manga
 
 @Inject
@@ -30,6 +31,8 @@ class LibraryPreferences(
         LibrarySort.Serializer::serialize,
         LibrarySort.Serializer::deserialize,
     )
+
+    val contentType: Preference<ContentType> = preferenceStore.getEnum("library_content_type", ContentType.Manga)
 
     val randomSortSeed: Preference<Int> = preferenceStore.getInt("library_random_sort_seed", 0)
 

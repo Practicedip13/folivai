@@ -1,0 +1,10 @@
+mutation HardcoverUpdateBook(
+  $id: Int!,
+  $status_id: Int!,
+  $rating: numeric,
+) {
+  update_user_book(id: $id, object: { status_id: $status_id, rating: $rating }) {
+    id
+    error
+  }
+}

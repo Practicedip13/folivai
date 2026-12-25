@@ -1,0 +1,69 @@
+import kotlin.Int;
+import kotlin.time.Instant;
+import tachiyomi.domain.highlight.model.HighlightColor;
+
+CREATE TABLE highlight(
+    id INTEGER NOT NULL PRIMARY KEY,
+    manga_id INTEGER NOT NULL,
+    chapter_id INTEGER NOT NULL,
+    -- Where the text is: the file of the book, then characters into its text. Null when it was typed in by hand
+    section INTEGER AS Int,
+    start_offset INTEGER AS Int,
+    end_offset INTEGER AS Int,
+    -- How far into the chapter it is, counted as its reading progress is
+    progress INTEGER AS Int NOT NULL,
+    quote TEXT NOT NULL,
+    note TEXT NOT NULL,
+    color INTEGER AS HighlightColor NOT NULL,
+    created_at INTEGER AS Instant NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE,
+    FOREIGN KEY(chapter_id) REFERENCES chapter (id)
+    ON DELETE CASCADE
+);
+
+CREATE INDEX highlight_manga_id_index ON highlight(manga_id);
+CREATE INDEX highlight_chapter_id_index ON highlight(chapter_id);
+
+getByChapterId:
+SELECT *
+FROM highlight
+WHERE chapter_id = :chapterId
+ORDER BY progress, start_offset, id;
+
+getByMangaIds:
+SELECT *
+FROM highlight
+WHERE manga_id IN :mangaIds
+ORDER BY manga_id, chapter_id, progress, start_offset, id;
+
+getAllWithBook:
+SELECT
+    highlight.*,
+    manga.remote_title AS title,
+    manga.remote_author AS author,
+    manga.source_id AS sourceId,
+    manga.user_favorite_at IS NOT NULL AS favorite,
+    manga.remote_cover AS thumbnailUrl,
+    manga.state_cover_last_modified AS coverLastModified
+FROM highlight
+JOIN manga ON manga.id = highlight.manga_id
+ORDER BY highlight.created_at DESC, highlight.id DESC;
+
+insert:
+INSERT INTO highlight(
+    manga_id, chapter_id, section, start_offset, end_offset, progress, quote, note, color, created_at
+)
+VALUES (
+    :mangaId, :chapterId, :section, :startOffset, :endOffset, :progress, :quote, :note, :color, :createdAt
+);
+
+update:
+UPDATE highlight
+SET note = :note,
+    color = :color
+WHERE id = :id;
+
+delete:
+DELETE FROM highlight
+WHERE id = :id;

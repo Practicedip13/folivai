@@ -1,5 +1,6 @@
 package tachiyomi.domain.updates.model
 
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.manga.model.MangaCover
 import kotlin.time.Instant
 
@@ -16,4 +17,5 @@ data class UpdatesWithRelations(
     val sourceId: Long,
     val dateFetch: Instant,
     val coverData: MangaCover,
+    val contentType: ContentType,
 )

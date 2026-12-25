@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash">#202125</color>
+    <color name="splash">#141812</color>
+    <color name="splash_leaf">#9BD3A9</color>
+    <color name="splash_accent">#F0BE6D</color>
+    <bool name="splash_is_light">false</bool>
 </resources>

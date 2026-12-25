@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.data.saver.Image
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.book.isPdf
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
@@ -78,6 +79,7 @@ import mihon.core.metro.AppCoroutineScope
 import mihon.data.cache.ChapterCache
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.chapter.interactor.GetChapter
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.UpdateChapter
 import tachiyomi.domain.chapter.model.Chapter
@@ -90,6 +92,8 @@ import tachiyomi.domain.history.model.HistoryUpdate
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.source.model.BookSourceIds
+import tachiyomi.domain.source.model.NovelSourceIds
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.isLocal
@@ -115,6 +119,7 @@ class ReaderViewModel(
     private val trackPreferences: TrackPreferences,
     private val trackChapter: TrackChapter,
     private val getManga: GetManga,
+    private val getChapter: GetChapter,
     private val getChaptersByMangaId: GetChaptersByMangaId,
     private val getNextChapters: GetNextChapters,
     private val upsertHistory: UpsertHistory,
@@ -147,7 +152,7 @@ class ReaderViewModel(
      * Ids of the manga and chapter the reader was launched with, taken from the activity intent.
      */
     val mangaId = savedState.get<Long>("manga") ?: -1L
-    private val initialChapterId = savedState.get<Long>("chapter") ?: -1L
+    val initialChapterId = savedState.get<Long>("chapter") ?: -1L
 
     val hasValidArgs = mangaId != -1L && initialChapterId != -1L
 
@@ -231,6 +236,8 @@ class ReaderViewModel(
                     filtered + getUnfilteredChapterList().filter { it.id == chapterId }
                 }
             }
+            // The others open in the text reader
+            .filter { !manga.contentType.isText || manga.isPdf(it) }
 
         val selectedChapter = chapters.find { it.id == chapterId }
             ?: error("Requested chapter of id $chapterId not found in chapter list")
@@ -298,6 +305,16 @@ class ReaderViewModel(
             .map(::ReaderChapter)
     }
 
+    /** The page the chapter was left on. */
+    private fun ReaderChapter.savedPage(): Int {
+        val pageCount = pages?.size
+        return if (manga?.contentType?.isText == true && pageCount != null) {
+            PageProgress.pageOf(chapter.lastPageRead, pageCount)
+        } else {
+            chapter.lastPageRead
+        }
+    }
+
     private var incognitoMode: Boolean = false
     private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading.get()
 
@@ -311,7 +328,7 @@ class ReaderViewModel(
                     // Restore from SavedState
                     currentChapter.requestedPage = chapterPageIndex
                 } else if (!currentChapter.chapter.read) {
-                    currentChapter.requestedPage = currentChapter.chapter.lastPageRead
+                    currentChapter.requestedPage = currentChapter.savedPage()
                 }
                 chapterId = currentChapter.chapter.id
             }
@@ -350,10 +367,21 @@ class ReaderViewModel(
         withContext(Dispatchers.IO) {
             try {
                 val manga = getManga.await(mangaId) ?: error("Requested manga of id $mangaId not found")
+                if (chapterId == -1L) chapterId = initialChapterId
+                val otherReader = when {
+                    manga.source == BookSourceIds.PAPER -> OtherReader.Paper
+                    manga.source in NovelSourceIds -> OtherReader.Text
+                    manga.contentType.isText && !manga.isPdf(getChapter.await(chapterId)) -> OtherReader.Text
+                    else -> null
+                }
+                if (otherReader != null) {
+                    // Nothing is loaded here, so this reader can't write pages over the progress of the other one
+                    mutableState.update { it.copy(opensIn = otherReader) }
+                    return@withContext
+                }
                 val source = sourceManager.getOrStub(manga.source)
                 incognitoMode = getIncognitoState.await(manga.source)
                 mutableState.update { it.copy(manga = manga, source = source) }
-                if (chapterId == -1L) chapterId = initialChapterId
 
                 loader = ChapterLoader(
                     context,
@@ -662,7 +690,13 @@ class ReaderViewModel(
         val read = readerChapter.chapter.read || readerChapter.pages?.lastIndex == pageIndex
         // A page change in another chapter would replace that chapter's pending save
         if (pendingProgressChapter != readerChapter) saveChapterProgress()
-        readerChapter.update { it.copy(lastPageRead = pageIndex, read = read) }
+        val pageCount = readerChapter.pages?.size
+        val progress = if (manga?.contentType?.isText == true && pageCount != null) {
+            PageProgress.progressOf(pageIndex, pageCount)
+        } else {
+            pageIndex
+        }
+        readerChapter.update { it.copy(lastPageRead = progress, read = read) }
         pendingProgressSave?.cancel()
 
         if (readerChapter.pages?.lastIndex == pageIndex) {
@@ -755,6 +789,17 @@ class ReaderViewModel(
             chapterReadStartTime = null
 
             upsertHistory.await(HistoryUpdate(chapterId, endTime, sessionReadDuration))
+            trackBookProgress()
+        }
+    }
+
+    private fun trackBookProgress() {
+        val manga = manga?.takeIf { it.contentType.isText } ?: return
+        if (!trackPreferences.autoUpdateTrack.get()) return
+        appScope.launch {
+            // It is read from the progress that is being written
+            progressWrites.withLock {}
+            trackChapter.awaitBookProgress(context, manga.id)
         }
     }
 
@@ -823,7 +868,12 @@ class ReaderViewModel(
      * Returns the viewer position used by this manga or the default one.
      */
     fun getMangaReadingMode(resolveDefault: Boolean = true): Int {
-        val default = readerPreferences.defaultReadingMode.get()
+        // The default is for manga, which books don't share a direction with
+        val default = if (manga?.contentType?.isText == true) {
+            ReadingMode.LEFT_TO_RIGHT.flagValue
+        } else {
+            readerPreferences.defaultReadingMode.get()
+        }
         val readingMode = ReadingMode.fromPreference(manga?.readingMode?.toInt())
         return when {
             resolveDefault && readingMode == ReadingMode.DEFAULT -> default
@@ -847,7 +897,7 @@ class ReaderViewModel(
             if (currChapters != null) {
                 // Save current page
                 val currChapter = currChapters.currChapter
-                currChapter.requestedPage = currChapter.chapter.lastPageRead
+                currChapter.requestedPage = currChapter.savedPage()
 
                 mutableState.update { it.copy(manga = updatedManga) }
                 eventChannel.send(Event.ReloadViewerChapters)
@@ -883,7 +933,7 @@ class ReaderViewModel(
             if (currChapters != null) {
                 // Save current page
                 val currChapter = currChapters.currChapter
-                currChapter.requestedPage = currChapter.chapter.lastPageRead
+                currChapter.requestedPage = currChapter.savedPage()
 
                 mutableState.update { it.copy(manga = updatedManga) }
                 eventChannel.send(Event.SetOrientation(getMangaOrientation()))
@@ -934,6 +984,10 @@ class ReaderViewModel(
 
     fun openSettingsDialog() {
         mutableState.update { it.copy(dialog = Dialog.Settings) }
+    }
+
+    fun openDictionary() {
+        mutableState.update { it.copy(dialog = Dialog.Dictionary) }
     }
 
     fun closeDialog() {
@@ -1092,11 +1146,14 @@ class ReaderViewModel(
         }
     }
 
+    enum class OtherReader { Text, Paper }
+
     @Immutable
     data class State(
         val manga: Manga? = null,
         val source: Source? = null,
         val initError: Throwable? = null,
+        val opensIn: OtherReader? = null,
         val viewerChapters: ViewerChapters? = null,
         val bookmarked: Boolean = false,
         val isLoadingAdjacentChapter: Boolean = false,
@@ -1115,6 +1172,7 @@ class ReaderViewModel(
         data object Settings : Dialog
         data object ReadingModeSelect : Dialog
         data object OrientationModeSelect : Dialog
+        data object Dictionary : Dialog
         data class PageActions(val page: ReaderPage) : Dialog
     }
 

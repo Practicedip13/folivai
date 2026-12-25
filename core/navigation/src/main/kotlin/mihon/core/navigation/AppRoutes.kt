@@ -51,6 +51,12 @@ data class BrowseSourceRoute(
 data class ExtensionDetailsRoute(val pkgName: String) : NavKey
 
 @Serializable
+data class ExtensionsRoute(val showNovels: Boolean = false) : NavKey
+
+@Serializable
+data object MigrateSourcesRoute : NavKey
+
+@Serializable
 data object ExtensionFilterRoute : NavKey
 
 @Serializable
@@ -104,7 +110,13 @@ data object OnboardingRoute : NavKey
 data object StatsRoute : NavKey
 
 @Serializable
-data object SupportUsRoute : NavKey
+data object HistoryRoute : NavKey
+
+@Serializable
+data object NotebookRoute : NavKey
+
+@Serializable
+data object DictionaryRoute : NavKey
 
 @Serializable
 data object AboutRoute : NavKey

@@ -9,6 +9,7 @@ sealed interface StatsScreenState {
 
     @Immutable
     data class Success(
+        val reading: StatsData.Reading,
         val overview: StatsData.Overview,
         val titles: StatsData.Titles,
         val chapters: StatsData.Chapters,

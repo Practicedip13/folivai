@@ -7,7 +7,7 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import tachiyomi.domain.manga.model.Manga
-import tachiyomi.source.local.isLocal
+import tachiyomi.source.local.isFileBased
 
 class TransitionDownloadState(
     val currChapterDownloaded: Boolean,
@@ -28,10 +28,10 @@ fun DownloadManager.transitionDownloadState(
     source: Source?,
 ): TransitionDownloadState? {
     if (manga == null || source == null) return null
-    val goingToChapter = transition.to?.chapter.takeUnless { manga.isLocal() }
+    val goingToChapter = transition.to?.chapter.takeUnless { manga.isFileBased() }
     return TransitionDownloadState(
         currChapterDownloaded = transition.from.pageLoader?.isLocal == true,
-        goingToChapterDownloaded = manga.isLocal() ||
+        goingToChapterDownloaded = manga.isFileBased() ||
             goingToChapter?.let {
                 isChapterDownloaded(
                     chapterName = it.name,

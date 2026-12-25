@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Mihon</string>
+    <string name="app_name" translatable="false">Folivai</string>
 
     <!-- Generic strings -->
     <string name="on">On</string>
@@ -22,9 +22,12 @@
 
     <!-- Screen titles -->
     <string name="label_more">More</string>
+    <string name="label_you">You</string>
     <string name="label_settings">Settings</string>
     <string name="label_download_queue">Download queue</string>
     <string name="label_library">Library</string>
+    <string name="library_type_novels">Novels</string>
+    <string name="library_type_books">Books</string>
     <string name="label_recent_updates">Updates</string>
     <string name="label_upcoming">Upcoming</string>
     <string name="label_recent_manga">History</string>
@@ -149,6 +152,11 @@
     <string name="action_move_to_bottom">Move to bottom</string>
     <string name="action_move_to_bottom_all_for_series">Move series to bottom</string>
     <string name="action_notes">Notes</string>
+    <string name="content_type_change">Change type</string>
+    <string name="content_type_manga">Manga</string>
+    <string name="content_type_novel">Novel</string>
+    <string name="content_type_book">Book</string>
+    <string name="content_type_change_summary">Sets the library tab, the reader and the trackers. Switching between manga and text resets saved positions in unfinished chapters.</string>
     <string name="action_edit_notes">Edit notes</string>
     <string name="action_install">Install</string>
     <string name="action_share">Share</string>
@@ -176,8 +184,8 @@
 
     <!-- Onboarding -->
     <string name="pref_onboarding_guide">Onboarding guide</string>
-    <string name="onboarding_heading">Welcome!</string>
-    <string name="onboarding_description">Let\'s set some things up first. You can always change these in the settings later too.</string>
+    <string name="onboarding_heading">Welcome to your shelf</string>
+    <string name="onboarding_description">A few choices to begin with. You can change all of them later in Settings.</string>
     <string name="onboarding_action_next">Next</string>
     <string name="onboarding_action_finish">Get started</string>
     <string name="onboarding_storage_info">Select a folder where %1$s will store chapter downloads, backups, and more.\n\nA dedicated folder is recommended.\n\nSelected folder: %2$s</string>
@@ -206,6 +214,157 @@
     <string name="pref_category_appearance">Appearance</string>
     <string name="pref_category_library">Library</string>
     <string name="pref_category_reader">Reader</string>
+    <string name="action_next">Next</string>
+    <string name="text_reader_only_epub">Only EPUB and PDF files can be read as a novel or book. If this is a comic or manga, use Change type in its menu.</string>
+    <string name="text_reader_empty">This EPUB has no text to show</string>
+    <string name="text_reader_section">Section %1$d</string>
+    <string name="text_reader_contents">Contents</string>
+    <string name="text_reader_previous">Previous</string>
+    <string name="text_reader_percent">%1$d%%</string>
+    <string name="text_reader_font_book">Literata</string>
+    <string name="text_reader_search">Search in book</string>
+    <string name="text_reader_minutes_left">%1$d min left in chapter</string>
+    <string name="text_reader_return">Back to %1$d%%</string>
+    <string name="text_reader_stay">Stay here</string>
+    <string name="label_notebook">Notebook</string>
+    <string name="notebook_empty">Nothing saved yet. Select text while reading a novel or book to highlight it.</string>
+    <string name="notebook_export">Share highlights</string>
+    <string name="label_dictionary">Dictionary</string>
+    <string name="dictionary_define">Define</string>
+    <string name="dictionary_search">Look up a word</string>
+    <string name="dictionary_hint">Look up any English word. It works without internet.</string>
+    <string name="dictionary_not_found">No meaning found for “%s”</string>
+    <string name="dictionary_search_web">Look it up on Wiktionary</string>
+    <string name="dictionary_show_all">Show all %d meanings</string>
+    <string name="dictionary_similar">Similar:</string>
+    <string name="dictionary_say">Hear it</string>
+    <string name="dictionary_noun">noun</string>
+    <string name="dictionary_verb">verb</string>
+    <string name="dictionary_adjective">adjective</string>
+    <string name="dictionary_adverb">adverb</string>
+    <string name="dictionary_pronoun">pronoun</string>
+    <string name="dictionary_preposition">preposition</string>
+    <string name="dictionary_conjunction">conjunction</string>
+    <string name="dictionary_determiner">determiner</string>
+    <string name="dictionary_helping_verb">helping verb</string>
+    <string name="highlight_add">Highlight</string>
+    <string name="highlight_add_note">Note</string>
+    <string name="highlight_quote">Quote</string>
+    <string name="highlight_note">Your note</string>
+    <string name="rating_title">Your rating</string>
+    <string name="quote_share_text">Share text</string>
+    <string name="quote_share_picture">Share picture</string>
+    <string name="highlight_open">Open in book</string>
+    <string name="read_aloud">Read aloud</string>
+    <string name="read_aloud_stop">Stop reading aloud</string>
+    <string name="read_aloud_speed">Voice speed</string>
+    <string name="read_aloud_no_voice">No voice to read with. Install or turn on a text-to-speech engine in the settings of your phone.</string>
+    <string name="highlight_color_amber">Amber</string>
+    <string name="highlight_color_leaf">Green</string>
+    <string name="highlight_color_rose">Pink</string>
+    <string name="highlight_color_sky">Blue</string>
+    <string name="book_source_paper">Paper books</string>
+    <string name="paper_book_by_hand">Not in the Open Library catalogue</string>
+    <string name="paper_book_pages">Pages</string>
+    <string name="paper_book_year">First published</string>
+    <string name="paper_book_copy">Paper copy</string>
+    <string name="paper_book_subject">Subject</string>
+    <string name="paper_set_page_count">Set page count</string>
+    <string name="paper_no_page_count">No page count set</string>
+    <string name="paper_start">Start reading</string>
+    <string name="paper_pause">Pause</string>
+    <string name="paper_resume">Resume</string>
+    <string name="paper_log">Log pages</string>
+    <string name="paper_finish">Finish session</string>
+    <string name="paper_finish_title">Where did you stop?</string>
+    <string name="paper_finished_book">Finished the book</string>
+    <string name="paper_page">Page</string>
+    <string name="paper_page_range">0 to %1$d</string>
+    <string name="paper_minutes">Minutes read</string>
+    <string name="paper_add_quote">Add a quote</string>
+    <string name="paper_discard">Discard session</string>
+    <string name="paper_discard_message">Discard the time on the timer? Your page stays as it is.</string>
+    <string name="paper_open_timer">Open timer</string>
+    <string name="reading_page_of">Page %1$d of %2$d</string>
+    <string name="today_also_reading">Also reading</string>
+    <string name="today_unread">Not started yet</string>
+    <string name="today_highlight">From your notebook</string>
+    <string name="today_empty_title">What are you reading?</string>
+    <string name="today_add_files">Open your book files</string>
+    <string name="today_add_files_info">Choose a folder with EPUB and PDF files, or connect Dropbox</string>
+    <string name="today_add_paper">Add a paper book</string>
+    <string name="today_add_paper_info">Find it by title, author or ISBN, then log pages and time</string>
+    <string name="today_browse">Browse manga and novels</string>
+    <string name="today_browse_info">From extensions you add and files on this device</string>
+    <string name="action_continue_reading">Continue reading</string>
+    <string name="goal_title">Daily reading goal</string>
+    <string name="goal_minutes">%1$d minutes</string>
+    <string name="goal_minutes_of">%1$d of %2$d min today</string>
+    <string name="stats_reading_section">Reading days</string>
+    <string name="stats_day">%1$s: %2$d min</string>
+    <string name="stats_current_streak">Days in a row</string>
+    <string name="stats_longest_streak">Longest streak</string>
+    <string name="stats_days_this_year">Days in the past year</string>
+    <string name="stats_goal_section">Books this year</string>
+    <string name="stats_goal_progress">%1$d of %2$d finished</string>
+    <string name="stats_goal_info">Counts books in your library that you read to the end. Tap to change the goal.</string>
+    <string name="stats_time_section">Time in the past year</string>
+    <string name="text_reader_font_size">Text size</string>
+    <string name="text_reader_line_height">Line height</string>
+    <string name="text_reader_margin">Margins</string>
+    <string name="text_reader_font">Font</string>
+    <string name="text_reader_font_sans">Sans serif</string>
+    <string name="text_reader_font_serif">Serif</string>
+    <string name="text_reader_font_mono">Monospace</string>
+    <string name="text_reader_alignment">Alignment</string>
+    <string name="text_reader_align_start">Start</string>
+    <string name="text_reader_align_justify">Justified</string>
+    <string name="text_reader_theme">Page colours</string>
+    <string name="text_reader_theme_paper">Paper</string>
+    <string name="text_reader_theme_white">White</string>
+    <string name="text_reader_theme_sepia">Sepia</string>
+    <string name="text_reader_theme_mist">Mist</string>
+    <string name="text_reader_theme_night">Night</string>
+    <string name="text_reader_theme_dusk">Dusk</string>
+    <string name="text_reader_theme_black">Black</string>
+    <string name="book_source_device">Books on this device</string>
+    <string name="book_source_dropbox">Dropbox books</string>
+    <string name="book_source_device_info">EPUB and PDF files</string>
+    <string name="book_source_dropbox_info">EPUB and PDF files</string>
+    <string name="book_source_paper_info">Look up and time any book</string>
+    <string name="book_import_group">Coming from another app</string>
+    <string name="book_import">Import from Goodreads or StoryGraph</string>
+    <string name="book_import_summary">Bring your shelves, dates, ratings and reviews</string>
+    <string name="book_import_running">Added %1$d of %2$d books</string>
+    <string name="book_import_done">Books added: %1$d. Already in your library: %2$d.</string>
+    <string name="book_import_failed">That file isn't a book list from Goodreads or StoryGraph</string>
+    <string name="book_import_offline">Can't reach Open Library. Import the file again when you are online, and it goes on where it stopped.</string>
+    <string name="book_import_info">Export your library there first: on Goodreads under My Books, Import and export; on StoryGraph under Manage account. Then choose the CSV file here. Titles and ISBNs are looked up on Open Library, nothing else is sent.</string>
+    <string name="book_file_missing">Book not found: %s</string>
+    <string name="pdf_locked">This PDF is locked with a password, so Folivai can\'t open it</string>
+    <string name="book_folder_not_set">Choose the folder with your books in Settings, under Books</string>
+    <string name="book_folder_missing">The book folder can\'t be opened. Choose it again in Settings, under Books</string>
+    <string name="pref_category_books">Books</string>
+    <string name="pref_books_summary">Book folder, Dropbox</string>
+    <string name="pref_book_folder">Book folder</string>
+    <string name="pref_book_folder_info">EPUB and PDF files in this folder, and in the folders inside it, are listed in Discover.</string>
+    <string name="dropbox_not_logged_in">Log in to Dropbox in Settings, under Books</string>
+    <string name="dropbox_folder_missing">Dropbox has no folder %s</string>
+    <string name="dropbox_logged_in_as">Logged in as %s</string>
+    <string name="dropbox_login_summary">Read the EPUB and PDF files in your Dropbox</string>
+    <string name="login_needs_app_id">This build has no %s app ID yet, so logging in is off</string>
+    <string name="pref_dropbox_folder">Dropbox folder</string>
+    <string name="pref_dropbox_folder_all">All of Dropbox</string>
+    <string name="pref_dropbox_keep_books">Keep all books on this device</string>
+    <string name="pref_dropbox_keep_books_off">Off: books open from Dropbox, which needs internet. Turn on to read them offline.</string>
+    <string name="pref_dropbox_keep_books_on">All books can be read offline. They use %s. Turning this off deletes them from this device, not from Dropbox.</string>
+    <string name="dropbox_sync_running">Adding your books: %1$d of %2$d</string>
+    <string name="dropbox_sync_waits_for_wifi">Waiting for Wi-Fi. Books left: %d</string>
+    <string name="dropbox_sync_no_space">Not enough storage. Books left: %d</string>
+    <string name="dropbox_sync_failed">Some books couldn\'t be added. Books left: %d</string>
+    <string name="dropbox_sync_use_mobile_data">Use mobile data</string>
+    <string name="dropbox_logout_summary">Books downloaded from Dropbox are deleted from this device. Your Dropbox and your reading progress stay as they are.</string>
+    <string name="dropbox_info">Folivai can only read your Dropbox, never change it. The covers and the last book you opened stay on this device, so you can pick up where you left off.</string>
     <string name="pref_category_downloads">Downloads</string>
     <string name="pref_category_tracking">Tracking</string>
     <string name="pref_category_advanced">Advanced</string>
@@ -215,7 +374,7 @@
     <string name="pref_library_summary">Categories, global update, chapter swipe</string>
     <string name="pref_reader_summary">Reading mode, display, navigation</string>
     <string name="pref_downloads_summary">Automatic download, download ahead</string>
-    <string name="pref_tracking_summary">One-way progress sync, enhanced sync</string>
+    <string name="pref_tracking_summary">AniList, MyAnimeList, NovelUpdates, Hardcover</string>
     <string name="pref_browse_summary">Sources, extensions, global search</string>
     <string name="pref_backup_summary">Manual &amp; automatic backups, storage space</string>
     <string name="pref_security_summary">App lock, secure screen</string>
@@ -228,6 +387,9 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_monet">Dynamic</string>
+    <string name="theme_berry">Berry</string>
+    <string name="theme_ink">Ink</string>
+    <string name="theme_classic">Classic</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="theme_greenapple">Green Apple</string>
@@ -394,6 +556,22 @@
 
     <!-- Extension store -->
     <string name="extensionStores">Extension stores</string>
+    <string name="novel_extensions_empty_title">Read web novels</string>
+    <string name="novel_extensions_empty_info">Folivai can use the novel extensions of LNReader. Its community makes them for sites in many languages.</string>
+    <string name="novel_extensions_add_official">Add LNReader\'s extensions</string>
+    <string name="novel_extensions_add_link">Use another link</string>
+    <string name="novel_repositories">Novel repositories</string>
+    <string name="novel_repositories_info">Lists of novel extensions. Those you installed stay when you remove a list.</string>
+    <string name="novel_repository_add">Add a novel repository</string>
+    <string name="novel_repository_url">Link to a plugins.min.json file</string>
+    <string name="novel_repository_failed">Couldn\'t read %1$s</string>
+    <string name="novel_extension_failed">Couldn\'t install %1$s. %2$s</string>
+    <string name="novel_extension_uninstall">Uninstall %1$s?</string>
+    <string name="novel_extension_uninstall_info">Its novels stay in your library, but can\'t be updated or opened online.</string>
+    <string name="discover">Discover</string>
+    <string name="discover_search">Search all sources</string>
+    <string name="discover_your_books">Your books</string>
+    <string name="discover_no_sources">Add an extension to find titles here</string>
     <string name="action.addExtensionStore">Add extension store</string>
     <string name="extensionStoresScreen.emptyLabel">You haven\'t added an extension store yet</string>
     <string name="extensionStoresScreen.addStore.title">Add extension store</string>
@@ -604,6 +782,12 @@
     <string name="pref_auto_update_manga_on_mark_read">Update progress when marked as read</string>
     <string name="services">Trackers</string>
     <string name="tracking_info">One-way sync to update the chapter progress in external tracker services. Set up tracking for individual entries from their tracking button.</string>
+    <string name="novelupdates_info">NovelUpdates has no official app access, so Folivai reads its pages with your login. Log in on its page, then go back to finish. Only Novel entries can use it, and chapter progress is kept as a line in your notes there.</string>
+    <string name="novelupdates_login_incomplete">Not logged in to NovelUpdates yet</string>
+    <string name="novelupdates_login_expired">NovelUpdates: log in again in Settings > Tracking</string>
+    <string name="tracking_not_available">No tracker supports this type</string>
+    <string name="track_pages">Pages</string>
+    <string name="hardcover_info">Hardcover tracks entries with the Book type, by the page you are on.</string>
     <string name="enhanced_services">Enhanced trackers</string>
     <string name="enhanced_services_not_installed">Available but source not installed: %s</string>
     <string name="enhanced_tracking_info">Provides enhanced features for specific sources. Entries are automatically tracked when added to your library.</string>
@@ -761,6 +945,7 @@
     <string name="browse">Browse</string>
     <string name="has_results">Has results</string>
     <string name="local_source_help_guide">Local source guide</string>
+    <string name="local_source_empty">Nothing here yet. In your storage folder, open “local” and give each title its own folder with its files inside.</string>
     <string name="chapter_not_found">Chapter not found</string>
     <string name="local_invalid_format">Invalid chapter format</string>
     <string name="local_filter_order_by">Order by</string>
@@ -790,6 +975,7 @@
     <string name="copied_to_clipboard">Copied to clipboard:\n%1$s</string>
     <string name="clipboard_copy_error">Failed to copy to clipboard</string>
     <string name="source_not_installed">Source not installed: %1$s</string>
+    <string name="novel_repository_invalid">This isn\'t a list of novel extensions</string>
     <string name="snack_add_to_library">Add to library?</string>
     <string name="description_placeholder">No description</string>
 
@@ -797,8 +983,9 @@
     <string name="display_mode_chapter">Chapter %1$s</string>
     <!-- "... around 2 days" -->
     <string name="manga_interval_expected_update">New chapters predicted to be released in around %1$s, checking around every %2$s.</string>
-    <string name="manga_interval_expected_update_null">This manga is either completed, or there is no predicted release date.</string>
+    <string name="manga_interval_expected_update_null">This title is either completed, or there is no predicted release date.</string>
     <string name="manga_interval_expected_update_soon">Soon</string>
+    <string name="manga_interval_none">No schedule</string>
     <string name="manga_interval_custom_amount">Custom update frequency:</string>
     <string name="chapter_downloading_progress">Downloading (%1$d/%2$d)</string>
     <string name="chapter_error">Error</string>
@@ -829,6 +1016,8 @@
     <string name="scanlator_unknown_summary">Chapters with no scanlator listed</string>
     <string name="confirm_tracker_update">Update trackers to chapter %d?</string>
     <string name="trackers_updated_summary">Trackers updated to chapter %d</string>
+    <string name="confirm_tracker_update_progress">Update trackers to your reading progress?</string>
+    <string name="trackers_updated_progress">Trackers updated to your reading progress</string>
 
     <!-- Tracking Screen -->
     <string name="manga_tracking_tab">Tracking</string>
@@ -885,6 +1074,7 @@
     <string name="cover_updated">Cover updated</string>
     <string name="share_page_info">%1$s: %2$s, page %3$d</string>
     <string name="chapter_progress">Page: %1$d</string>
+    <string name="chapter_progress_percent">%1$d%% read</string>
     <string name="no_next_chapter">Next chapter not found</string>
     <string name="decode_image_error">The image couldn\'t be loaded</string>
     <string name="confirm_set_image_as_cover">Use this image as cover art?</string>
@@ -937,12 +1127,12 @@
     <string name="migrate">Migrate</string>
     <!-- Make a copy (noun) when migrating. Don't use for copying to clipboard. -->
     <string name="copy">Copy</string>
-    <string name="empty_screen">Well, this is awkward</string>
+    <string name="empty_screen">Nothing here yet</string>
     <string name="not_installed">Not installed</string>
 
     <!-- Crash screen -->
-    <string name="crash_screen_title">Whoops!</string>
-    <string name="crash_screen_description">%s ran into an unexpected error. We suggest you share the crash logs in our support channel on Discord.</string>
+    <string name="crash_screen_title">Something went wrong</string>
+    <string name="crash_screen_description">%s ran into an unexpected error. The crash log tells what happened, you can save or send it from here.</string>
     <string name="crash_screen_restart_application">Restart the application</string>
 
     <!-- Stats screen -->
@@ -965,11 +1155,11 @@
 
     <!-- Downloads activity and service -->
     <string name="download_insufficient_space">Couldn\'t download chapters due to low storage space</string>
-    <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking %s. Tap to learn more.</string>
+    <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking %s.</string>
 
     <!-- Library update service notifications -->
     <string name="notification_updating_progress">Updating library… (%s)</string>
-    <string name="notification_size_warning">Large updates harm sources and may lead to slower updates and also increased battery usage. Tap to learn more.</string>
+    <string name="notification_size_warning">Large updates harm sources and may lead to slower updates and also increased battery usage.</string>
     <string name="notification_new_chapters">New chapters found</string>
     <string name="notification_chapters_single">Chapter %1$s</string>
     <string name="notification_chapters_multiple">Chapters %1$s</string>
@@ -1011,8 +1201,9 @@
     <string name="getting_started_guide">Getting started guide</string>
     <string name="information_empty_category">You have no categories. Tap the plus button to create one for organizing your library.</string>
     <string name="information_empty_category_dialog">You don\'t have any categories yet.</string>
-    <string name="information_cloudflare_bypass_failure">Failed to bypass Cloudflare</string>
+    <string name="information_cloudflare_bypass_failure">This site wants to know you\'re human. Open it in WebView, then retry.</string>
     <string name="information_cloudflare_help">Tap here for help with Cloudflare</string>
+    <string name="information_cloudflare_check">This site is checking your browser. Finish the check on this page, then go back and try again.</string>
     <string name="information_required_plain">*required</string>
     <!-- Do not translate "WebView" -->
     <string name="information_webview_required">WebView is required for the app to function</string>
@@ -1045,6 +1236,8 @@
 
     <!-- App widget -->
     <string name="appwidget_updates_description">See your recently updated library entries</string>
+    <string name="appwidget_reading">Reading today</string>
+    <string name="appwidget_reading_description">Your current title, and how close you are to the goal of the day</string>
     <string name="appwidget_unavailable_locked">Widget not available when app lock is enabled</string>
     <string name="remove_manga">You are about to remove \"%s\" from your library</string>
 

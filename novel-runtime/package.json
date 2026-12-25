@@ -1,0 +1,23 @@
+{
+  "name": "folivai-novel-runtime",
+  "private": true,
+  "description": "What novel plugins run on inside the app. `npm run build` writes it to the assets of the app.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/load.mjs"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.2.0",
+    "cheerio": "1.0.0-rc.12",
+    "core-js": "^3.52.0",
+    "core-js-pure": "^3.40.0",
+    "dayjs": "^1.11.21",
+    "htmlparser2": "^12.0.0",
+    "protobufjs": "^8.8.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "quickjs-emscripten": "^0.31.0"
+  }
+}

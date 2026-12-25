@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.RocketLaunch
+import mihon.icons.materialsymbols.roundedfilled.Eco
 import soup.compose.material.motion.animation.materialSharedAxisX
 import soup.compose.material.motion.animation.rememberSlideDistance
 import tachiyomi.i18n.MR
@@ -47,7 +47,7 @@ fun OnboardingScreen(
     }
 
     InfoScreen(
-        icon = MaterialSymbols.Rounded.RocketLaunch,
+        icon = MaterialSymbols.RoundedFilled.Eco,
         headingText = stringResource(MR.strings.onboarding_heading),
         subtitleText = stringResource(MR.strings.onboarding_description),
         acceptText = stringResource(
@@ -69,9 +69,9 @@ fun OnboardingScreen(
         Box(
             modifier = Modifier
                 .padding(vertical = MaterialTheme.padding.small)
-                .clip(MaterialTheme.shapes.small)
+                .clip(MaterialTheme.shapes.large)
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(MaterialTheme.colorScheme.surfaceContainerLow),
         ) {
             AnimatedContent(
                 targetState = currentStep,

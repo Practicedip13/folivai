@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import okhttp3.OkHttpClient
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.track.model.Track
 import tachiyomi.i18n.MR
 
@@ -21,6 +22,8 @@ data class DummyTracker(
     override val name: String,
     override val supportsReadingDates: Boolean = false,
     override val supportsPrivateTracking: Boolean = false,
+    override val supportedContentTypes: Set<ContentType> = ContentType.entries.toSet(),
+    override val tracksPages: Boolean = false,
     override val isLoggedIn: Boolean = false,
     override val isLoggedInFlow: Flow<Boolean> = flowOf(false),
     override val isRefreshingFlow: StateFlow<Boolean> = MutableStateFlow(false),
@@ -77,7 +80,7 @@ data class DummyTracker(
         hasReadChapters: Boolean,
     ): eu.kanade.tachiyomi.data.database.models.Track = track
 
-    override suspend fun search(query: String): List<TrackSearch> = valSearchResults
+    override suspend fun search(query: String, contentType: ContentType): List<TrackSearch> = valSearchResults
 
     override suspend fun refresh(
         track: eu.kanade.tachiyomi.data.database.models.Track,

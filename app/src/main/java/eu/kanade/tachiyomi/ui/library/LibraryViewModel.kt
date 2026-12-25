@@ -58,6 +58,7 @@ import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.chapter.interactor.GetBookmarkedChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
+import tachiyomi.domain.chapter.interactor.GetTextProgress
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.history.interactor.GetNextChapters
 import tachiyomi.domain.library.model.LibraryDisplayMode
@@ -66,6 +67,7 @@ import tachiyomi.domain.library.model.LibrarySort
 import tachiyomi.domain.library.model.sort
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetLibraryManga
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaStatus
 import tachiyomi.domain.manga.model.MangaUpdate
@@ -74,7 +76,7 @@ import tachiyomi.domain.source.model.legacyLang
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
-import tachiyomi.source.local.isLocal
+import tachiyomi.source.local.isFileBased
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
@@ -88,6 +90,7 @@ class LibraryViewModel(
     private val getTracksPerManga: GetTracksPerManga,
     private val getNextChapters: GetNextChapters,
     private val getChaptersByMangaId: GetChaptersByMangaId,
+    private val getTextProgress: GetTextProgress,
     private val getBookmarkedChaptersByMangaId: GetBookmarkedChaptersByMangaId,
     private val setReadStatus: SetReadStatus,
     private val updateManga: UpdateManga,
@@ -149,10 +152,11 @@ class LibraryViewModel(
     private val library = combine(
         searchQuery.debounce(0.25.seconds),
         getCategories.subscribe(),
-        getFavoritesFlow(),
+        combine(getFavoritesFlow(), libraryPreferences.contentType.changes(), ::Pair),
         combine(tracks, getTrackingFiltersFlow(), ::Pair),
         getLibraryItemPreferencesFlow(),
-    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters), itemPreferences ->
+    ) { searchQuery, categories, (allFavorites, contentType), (tracksMap, trackingFilters), itemPreferences ->
+        val favorites = allFavorites.filter { it.libraryManga.manga.contentType == contentType }
         val showSystemCategory = favorites.any { it.libraryManga.categories.contains(0) }
         val filteredFavorites = favorites
             .applyFilters(tracksMap, trackingFilters, itemPreferences)
@@ -167,6 +171,7 @@ class LibraryViewModel(
 
         LibraryData(
             isInitialized = true,
+            contentType = contentType,
             showSystemCategory = showSystemCategory,
             categories = categories,
             favorites = filteredFavorites,
@@ -420,7 +425,8 @@ class LibraryViewModel(
             getLibraryManga.subscribe(),
             getLibraryItemPreferencesFlow(),
             downloadCache.changes.pausedWhileUnsubscribed(),
-        ) { libraryManga, preferences, _ ->
+            getTextProgress.subscribe(),
+        ) { libraryManga, preferences, _, textProgress ->
             val sources = libraryManga
                 .mapTo(mutableSetOf()) { it.manga.source }
                 .associateWith { sourceManager.getOrStub(it) }
@@ -428,26 +434,34 @@ class LibraryViewModel(
             libraryManga.map { manga ->
                 val source = sources.getValue(manga.manga.source)
                 val downloadCount = downloadCounts.getValue(manga.id)
+                val isText = manga.manga.contentType.isText
+                val progress = if (isText) {
+                    textProgress[manga.id] ?: 0f
+                } else {
+                    manga.readCount.toFloat() / manga.totalChapters.coerceAtLeast(1)
+                }
                 LibraryItem(
                     libraryManga = manga,
                     downloadCount = downloadCount,
                     unreadCount = manga.unreadCount,
-                    isLocal = manga.manga.isLocal(),
+                    isLocal = manga.manga.isFileBased(),
                     sourceName = source.name.lowercase(),
                     sourceLanguage = source.legacyLang,
+                    progress = progress.takeIf { it > 0f },
                     badges = LibraryItem.Badges(
                         downloadCount = if (preferences.downloadBadge) {
                             downloadCount
                         } else {
                             0
                         },
-                        unreadCount = if (preferences.unreadBadge) {
+                        // A book is mostly one file, which tells nothing about how much is left
+                        unreadCount = if (preferences.unreadBadge && !(isText && manga.totalChapters == 1L)) {
                             manga.unreadCount
                         } else {
                             0
                         },
-                        isLocal = if (preferences.localBadge) {
-                            manga.manga.isLocal()
+                        isLocal = if (preferences.localBadge && !isText) {
+                            manga.manga.isFileBased()
                         } else {
                             false
                         },
@@ -711,6 +725,12 @@ class LibraryViewModel(
         searchQuery.update { query }
     }
 
+    fun setContentType(type: ContentType) {
+        // Selected entries would otherwise stay selected in a tab that no longer shows them
+        clearSelection()
+        libraryPreferences.contentType.set(type)
+    }
+
     fun updateActiveCategoryIndex(index: Int) {
         activeCategoryIndex.update { index }
         // Coerce here rather than reading it back off [state], which is derived asynchronously
@@ -781,6 +801,7 @@ class LibraryViewModel(
     @Immutable
     data class LibraryData(
         val isInitialized: Boolean = false,
+        val contentType: ContentType = ContentType.Manga,
         val showSystemCategory: Boolean = false,
         val categories: List<Category> = emptyList(),
         val favorites: List<LibraryItem> = emptyList(),

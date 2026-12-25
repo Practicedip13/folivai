@@ -1,0 +1,17 @@
+{
+  "uniqueId": "net.en-word:english-wordnet",
+  "name": "Open English Wordnet",
+  "description": "The words and meanings of the dictionary, put into a format of its own.",
+  "website": "https://en-word.net",
+  "developers": [
+    {
+      "name": "The Open English Wordnet team"
+    },
+    {
+      "name": "Princeton University"
+    }
+  ],
+  "licenses": [
+    "english-wordnet-cc-by"
+  ]
+}

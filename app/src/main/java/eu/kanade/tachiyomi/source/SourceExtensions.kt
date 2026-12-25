@@ -4,7 +4,7 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.source.online.HttpSource
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.model.legacyLang
-import tachiyomi.source.local.isLocal
+import tachiyomi.source.local.isFileBased
 
 fun Source.getNameForMangaInfo(preferences: SourcePreferences): String {
     val enabledLanguages = preferences.enabledLanguages.get()
@@ -20,7 +20,7 @@ fun Source.getNameForMangaInfo(preferences: SourcePreferences): String {
     }
 }
 
-fun Source.isLocalOrStub(): Boolean = isLocal() || this is StubSource
+fun Source.isLocalOrStub(): Boolean = isFileBased() || this is StubSource
 
 /**
  * The source's name with its language, as [HttpSource.toString] gives it. A source implementing [Source] directly has

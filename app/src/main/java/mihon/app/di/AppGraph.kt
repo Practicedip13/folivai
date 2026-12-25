@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadWorker
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
+import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
 import eu.kanade.tachiyomi.extension.ExtensionManager
@@ -31,6 +32,12 @@ import eu.kanade.tachiyomi.extension.util.ExtensionInstallActivity
 import eu.kanade.tachiyomi.network.JavaScriptEngine
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
+import eu.kanade.tachiyomi.source.book.BookPreferences
+import eu.kanade.tachiyomi.source.book.dropbox.DropboxApi
+import eu.kanade.tachiyomi.source.book.dropbox.DropboxBookShelf
+import eu.kanade.tachiyomi.source.book.dropbox.DropboxSync
+import eu.kanade.tachiyomi.source.book.shelf.ImportBookList
+import eu.kanade.tachiyomi.source.novel.NovelPluginManager
 import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegateImpl
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
@@ -89,10 +96,19 @@ interface AppGraph : ViewModelGraph {
     val privacyPreferences: PrivacyPreferences
     val securityPreferences: SecurityPreferences
     val downloadPreferences: DownloadPreferences
+    val bookPreferences: BookPreferences
+
+    val dropboxApi: DropboxApi
+    val dropboxBookShelf: DropboxBookShelf
+    val dropboxSync: DropboxSync
+    val importBookList: ImportBookList
 
     val crashLogUtil: CrashLogUtil
 
     val downloadManager: DownloadManager
+    val novelPluginManager: NovelPluginManager
+
+    val imageSaver: ImageSaver
 
     val updateChecker: AppUpdateChecker
 

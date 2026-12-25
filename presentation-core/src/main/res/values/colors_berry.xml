@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="berry_primary">#7D3550</color>
+    <color name="berry_onPrimary">#FFFFFF</color>
+    <color name="berry_primaryContainer">#F9D9E2</color>
+    <color name="berry_onPrimaryContainer">#34081B</color>
+    <color name="berry_inversePrimary">#F4B0C4</color>
+    <color name="berry_secondary">#7D3550</color>
+    <color name="berry_onSecondary">#FFFFFF</color>
+    <color name="berry_secondaryContainer">#F1DCE3</color>
+    <color name="berry_onSecondaryContainer">#43202E</color>
+    <color name="berry_tertiary">#4F6B2E</color>
+    <color name="berry_onTertiary">#FFFFFF</color>
+    <color name="berry_tertiaryContainer">#D5E6B8</color>
+    <color name="berry_onTertiaryContainer">#172504</color>
+    <color name="berry_surfaceTint">#7D3550</color>
+</resources>

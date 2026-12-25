@@ -10,7 +10,7 @@ import java.io.InputStream
 /**
  * Wrapper over ArchiveReader to load files in epub format.
  */
-class EpubReader(private val reader: ArchiveReader) : Closeable by reader {
+class EpubReader(private val reader: ArchiveReader) : EpubFiles, Closeable by reader {
 
     /**
      * Path separator used by this epub.
@@ -23,6 +23,11 @@ class EpubReader(private val reader: ArchiveReader) : Closeable by reader {
     fun getInputStream(entryName: String): InputStream? {
         return reader.getInputStream(entryName)
     }
+
+    override fun open(path: String): InputStream? = reader.getInputStream(path)
+
+    override fun readEach(paths: Set<String>, block: (path: String, bytes: ByteArray) -> Unit) =
+        reader.readEach(paths, block)
 
     /**
      * Returns the path of all the images found in the epub file.

@@ -14,7 +14,11 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,7 +82,7 @@ internal fun BasePreferenceWidget(
                     text = title,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 2,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.bodyLarge,
                     fontSize = TitleFontSize,
                 )
             }
@@ -90,6 +96,31 @@ internal fun BasePreferenceWidget(
         }
     }
 }
+
+@Composable
+internal fun PreferenceIcon(icon: ImageVector, tint: Color = MaterialTheme.colorScheme.onSecondaryContainer) {
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        modifier = Modifier
+            .size(40.dp)
+            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+            .padding(9.dp),
+        tint = tint,
+    )
+}
+
+/** The part of a card that the item at [index] of [count] takes, so that a long card can still scroll lazily. */
+@Composable
+internal fun Modifier.cardSegment(index: Int, count: Int): Modifier {
+    val top = if (index == 0) CardCorner else 0.dp
+    val bottom = if (index == count - 1) CardCorner else 0.dp
+    return padding(horizontal = 12.dp)
+        .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
+        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+}
+
+private val CardCorner = 22.dp
 
 @Composable
 internal fun Modifier.highlightBackground(highlighted: Boolean): Modifier {

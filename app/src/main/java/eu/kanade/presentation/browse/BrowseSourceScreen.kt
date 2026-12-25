@@ -16,13 +16,16 @@ import eu.kanade.presentation.browse.components.BrowseSourceComfortableGrid
 import eu.kanade.presentation.browse.components.BrowseSourceCompactGrid
 import eu.kanade.presentation.browse.components.BrowseSourceList
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.more.settings.screen.SettingsBooksScreen
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.book.BookSource
 import kotlinx.coroutines.flow.StateFlow
+import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Refresh
+import mihon.icons.materialsymbols.rounded.Settings
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.manga.model.Manga
@@ -44,12 +47,11 @@ fun BrowseSourceContent(
     snackbarHostState: SnackbarHostState,
     contentPadding: PaddingValues,
     onWebViewClick: () -> Unit,
-    onHelpClick: () -> Unit,
-    onLocalSourceHelpClick: () -> Unit,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
 ) {
     val context = LocalContext.current
+    val navigator = LocalNavigator.current
 
     val errorState = mangaList.loadState.refresh.takeIf { it is LoadState.Error }
         ?: mangaList.loadState.append.takeIf { it is LoadState.Error }
@@ -80,16 +82,24 @@ fun BrowseSourceContent(
     if (mangaList.itemCount == 0) {
         EmptyScreen(
             modifier = Modifier.padding(contentPadding),
-            message = when (errorState) {
-                is LoadState.Error -> getErrorMessage(errorState)
+            message = when {
+                errorState is LoadState.Error -> getErrorMessage(errorState)
+                source is LocalSource -> stringResource(MR.strings.local_source_empty)
                 else -> stringResource(MR.strings.no_results_found)
             },
             actions = if (source is LocalSource) {
+                emptyList()
+            } else if (source is BookSource) {
                 listOf(
                     EmptyScreenAction(
-                        stringRes = MR.strings.local_source_help_guide,
-                        icon = MaterialSymbols.AutoMirroredRounded.Help,
-                        onClick = onLocalSourceHelpClick,
+                        stringRes = MR.strings.action_retry,
+                        icon = MaterialSymbols.Rounded.Refresh,
+                        onClick = mangaList::refresh,
+                    ),
+                    EmptyScreenAction(
+                        stringRes = MR.strings.pref_category_books,
+                        icon = MaterialSymbols.Rounded.Settings,
+                        onClick = { navigator.push(SettingsBooksScreen) },
                     ),
                 )
             } else {
@@ -103,11 +113,6 @@ fun BrowseSourceContent(
                         stringRes = MR.strings.action_open_in_web_view,
                         icon = MaterialSymbols.Rounded.Public,
                         onClick = onWebViewClick,
-                    ),
-                    EmptyScreenAction(
-                        stringRes = MR.strings.label_help,
-                        icon = MaterialSymbols.AutoMirroredRounded.Help,
-                        onClick = onHelpClick,
                     ),
                 )
             },

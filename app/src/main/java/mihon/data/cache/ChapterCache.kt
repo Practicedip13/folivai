@@ -26,7 +26,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 /**
- * The page lists and images of chapters read online.
+ * The page lists, images and texts of chapters read online.
  *
  * Page lists expire soon, as sources sign or rotate their image URLs. Images last longer.
  */
@@ -47,14 +47,18 @@ class ChapterCache(
 
     private val images = TtlDiskCache(File(root, "images"), File(indexes, "images.index"), 1.days, scope)
 
+    private val texts = TtlDiskCache(File(root, "texts"), File(indexes, "texts.index"), 7.days, scope)
+
     init {
         scope.launch {
             pageLists.warmUp()
+            texts.warmUp()
             images.warmUp()
         }
     }
 
-    suspend fun readableSize(): String = Formatter.formatFileSize(context, pageLists.totalSize() + images.totalSize())
+    suspend fun readableSize(): String =
+        Formatter.formatFileSize(context, pageLists.totalSize() + images.totalSize() + texts.totalSize())
 
     suspend fun getPageList(chapter: Chapter): List<Page>? {
         val input = pageLists.open(chapter.key) ?: return null
@@ -76,6 +80,16 @@ class ChapterCache(
             if (e is CancellationException) throw e
             logcat(LogPriority.WARN, e) { "Failed to put page list to cache" }
         }
+    }
+
+    /** The text of a chapter that has no pages. */
+    suspend fun getText(chapter: Chapter): String? = texts.open(chapter.key)?.let { input ->
+        withContext(Dispatchers.IO) { input.bufferedReader().use { it.readText() } }
+    }
+
+    @Throws(IOException::class)
+    suspend fun putText(chapter: Chapter, text: String) {
+        texts.put(chapter.key) { it.write(text.toByteArray()) }
     }
 
     suspend fun isImageInCache(imageUrl: String): Boolean = imageUrl in images
@@ -121,7 +135,7 @@ class ChapterCache(
      * Removes everything, returning how many entries there were.
      */
     @IgnorableReturnValue
-    suspend fun clear(): Int = pageLists.clear() + images.clear()
+    suspend fun clear(): Int = pageLists.clear() + images.clear() + texts.clear()
 
     private val Chapter.key: String
         get() = "$mangaId$url"

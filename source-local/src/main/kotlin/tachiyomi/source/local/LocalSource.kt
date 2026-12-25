@@ -27,6 +27,7 @@ import kotlinx.serialization.json.decodeFromStream
 import logcat.LogPriority
 import mihon.core.archive.archiveReader
 import mihon.core.archive.epubReader
+import mihon.core.archive.pdfReader
 import nl.adaptivity.xmlutil.core.AndroidXmlReader
 import nl.adaptivity.xmlutil.serialization.XML
 import tachiyomi.core.common.i18n.stringResource
@@ -41,6 +42,7 @@ import tachiyomi.core.metadata.comicinfo.getComicInfo
 import tachiyomi.core.metadata.comicinfo.toScanlators
 import tachiyomi.core.metadata.tachiyomi.MangaDetails
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.source.model.BookSourceIds
 import tachiyomi.i18n.MR
 import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.image.LocalCoverManager
@@ -292,7 +294,10 @@ class LocalSource(
         val chapters = fileSystem.getFilesInMangaDirectory(manga.url)
             // Only keep supported formats
             .filterNot { it.name.orEmpty().startsWith('.') }
-            .filter { it.isDirectory || Archive.isSupported(it) || it.extension.equals("epub", true) }
+            .filter {
+                it.isDirectory || Archive.isSupported(it) ||
+                    it.extension.equals("epub", true) || it.extension.equals("pdf", true)
+            }
             .map { chapterFile ->
                 SChapter.create().apply {
                     url = "${manga.url}/${chapterFile.name}"
@@ -309,7 +314,7 @@ class LocalSource(
                             format.file.epubReader(context).use { epub ->
                                 epub.fillMetadata(manga, this)
                             }
-                        } else {
+                        } else if (format !is Format.Pdf) {
                             val _ = getComicInfoForChapter(chapterFile) { stream ->
                                 setChapterDetailsFromComicInfoFile(stream, this)
                             }
@@ -391,6 +396,11 @@ class LocalSource(
                         entry?.let { coverManager.update(manga, epub.getInputStream(it)!!) }
                     }
                 }
+                is Format.Pdf -> {
+                    format.file.pdfReader(context).use { pdf ->
+                        coverManager.update(manga, pdf.renderPage(0, PDF_COVER_WIDTH).inputStream())
+                    }
+                }
             }
         } catch (e: Throwable) {
             logcat(LogPriority.ERROR, e) { "Error updating cover for ${manga.title}" }
@@ -400,11 +410,19 @@ class LocalSource(
 
     companion object {
         const val ID = 0L
-        const val HELP_URL = "https://mihon.app/docs/guides/local-source/"
+
+        private const val PDF_COVER_WIDTH = 600
 
         private val LATEST_THRESHOLD = 7.days.inWholeMilliseconds
     }
 }
+
+/** Whether the source hands over whole files that are read where they are, so there is nothing to download. */
+fun Manga.isFileBased(): Boolean = isLocal() || source in BookSourceIds.all
+
+fun Source.isFileBased(): Boolean = isLocal() || id in BookSourceIds.all
+
+fun DomainSource.isFileBased(): Boolean = isLocal() || id in BookSourceIds.all
 
 fun Manga.isLocal(): Boolean = source == LocalSource.ID
 

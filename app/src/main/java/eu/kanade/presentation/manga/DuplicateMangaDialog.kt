@@ -202,6 +202,7 @@ private fun DuplicateMangaListItem(
                     .crossfade(true)
                     .build(),
                 modifier = Modifier.fillMaxWidth(),
+                title = manga.title,
             )
             BadgeGroup(
                 modifier = Modifier

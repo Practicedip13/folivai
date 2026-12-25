@@ -48,6 +48,7 @@ data class Manga(
     val initialized: Boolean,
     val notes: String,
     val memo: JsonObject,
+    val contentType: ContentType,
 ) : JavaSerializable {
 
     val favorite: Boolean
@@ -162,6 +163,7 @@ data class Manga(
             initialized = false,
             notes = "",
             memo = JsonObject.EMPTY,
+            contentType = ContentType.Manga,
         )
     }
 

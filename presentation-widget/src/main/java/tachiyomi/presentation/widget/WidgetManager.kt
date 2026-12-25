@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -22,50 +23,57 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.history.interactor.GetHistory
+import tachiyomi.domain.reading.interactor.GetReadingActivity
 import tachiyomi.domain.updates.interactor.GetUpdates
 
 @Inject
 class WidgetManager(
     private val getUpdates: GetUpdates,
+    private val getHistory: GetHistory,
+    private val getReadingActivity: GetReadingActivity,
     private val securityPreferences: SecurityPreferences,
 ) {
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     context(context: Context)
     fun init(scope: CoroutineScope) {
         scope.launch(Dispatchers.Default) {
             val manager = GlanceAppWidgetManager(context)
-            val placed = widgets.filter { manager.getGlanceIds(it.javaClass).isNotEmpty() }
+            val placed = (updatesWidgets + ReadingGlanceWidget()).filter {
+                manager.getGlanceIds(it.javaClass).isNotEmpty()
+            }
             placedWidgets.update { it + placed.map { widget -> widget.javaClass } }
         }
 
-        // Only watch updates while a widget is on the home screen
+        watch(scope, updatesWidgets) {
+            getUpdates.subscribe(read = false, after = BaseUpdatesGridGlanceWidget.DateLimit)
+                .map { updates -> updates.map { it.chapterId }.toSet() }
+        }
+        watch(scope, listOf(ReadingGlanceWidget())) {
+            combine(getHistory.subscribe("").map { it.firstOrNull()?.mangaId }, getReadingActivity.subscribe(), ::Pair)
+        }
+    }
+
+    /** Updates [group] when [changes] tells of something else. Only watches while one of it is on the home screen. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    context(context: Context)
+    private fun watch(scope: CoroutineScope, group: List<GlanceAppWidget>, changes: () -> Flow<Any>) {
         placedWidgets
-            .map { it.isNotEmpty() }
+            .map { placed -> group.any { it.javaClass in placed } }
             .distinctUntilChanged()
             .flatMapLatest { hasWidgets ->
                 if (hasWidgets) {
-                    combine(
-                        getUpdates.subscribe(
-                            read = false,
-                            after = BaseUpdatesGridGlanceWidget.DateLimit,
-                        ),
-                        securityPreferences.useAuthenticator.changes(),
-                        transform = { a, b -> a to b },
-                    )
+                    combine(changes(), securityPreferences.useAuthenticator.changes(), ::Pair)
                 } else {
                     emptyFlow()
                 }
             }
-            .distinctUntilChanged { old, new ->
-                old.second == new.second &&
-                    old.first.map { it.chapterId }.toSet() == new.first.map { it.chapterId }.toSet()
-            }
+            .distinctUntilChanged()
             .onEach {
                 try {
-                    widgets.forEach { it.updateAll(context) }
+                    group.forEach { it.updateAll(context) }
                 } catch (e: Exception) {
-                    this.logcat(LogPriority.ERROR, e) { "Failed to update widget" }
+                    this@WidgetManager.logcat(LogPriority.ERROR, e) { "Failed to update widget" }
                 }
             }
             .flowOn(Dispatchers.Default)
@@ -73,7 +81,7 @@ class WidgetManager(
     }
 
     companion object {
-        private val widgets: List<GlanceAppWidget>
+        private val updatesWidgets: List<GlanceAppWidget>
             get() = listOf(UpdatesGridGlanceWidget(), UpdatesGridCoverScreenGlanceWidget())
 
         private val placedWidgets = MutableStateFlow(emptySet<Class<out GlanceAppWidget>>())

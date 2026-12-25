@@ -7,6 +7,7 @@ import mihon.core.common.extensions.JsonObjectEmptyBytes
 import mihon.core.common.extensions.toInstantOrNull
 import mihon.core.common.extensions.toJsonObject
 import tachiyomi.domain.manga.model.ContentRating
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.manga.model.ExternalLink
 import tachiyomi.domain.manga.model.ExtraInfo
 import tachiyomi.domain.manga.model.Manga
@@ -71,6 +72,12 @@ class BackupManga(
     @ProtoNumber(125) var likes: Long? = null,
     @ProtoNumber(126) var followers: Long? = null,
     @ProtoNumber(127) var extraInfo: List<BackupExtraInfo> = emptyList(),
+    // Folivai values start here, away from the numbers Mihon may use next
+    @ProtoNumber(900) var contentType: Int = 0,
+    @ProtoNumber(901) var highlights: List<BackupHighlight> = emptyList(),
+    @ProtoNumber(902) var readingSessions: List<BackupReadingSession> = emptyList(),
+    @ProtoNumber(903) var pageCount: Int? = null,
+    @ProtoNumber(904) var halfStars: Int? = null,
 ) {
     fun getMangaImpl(): Manga {
         return Manga.create().copy(
@@ -120,6 +127,7 @@ class BackupManga(
             initialized = this@BackupManga.initialized,
             memo = this@BackupManga.memo.toJsonObject(),
             nextUpdate = this@BackupManga.nextUpdate.toInstantOrNull(),
+            contentType = ContentType.fromCode(this@BackupManga.contentType) ?: ContentType.Manga,
         )
     }
 }

@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import eu.kanade.presentation.theme.FolivaiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.Remove
@@ -63,7 +63,7 @@ fun AutoScrollControls(
 @Preview
 @Composable
 private fun AutoScrollControlsPreview() {
-    TachiyomiPreviewTheme {
+    FolivaiPreviewTheme {
         AutoScrollControls(onFaster = {}, onStart = {}, onSlower = {})
     }
 }

@@ -1,0 +1,23 @@
+import kotlin.Int;
+
+-- What the reader thinks of an entry, apart from the score a tracker has
+CREATE TABLE rating(
+    manga_id INTEGER NOT NULL PRIMARY KEY,
+    half_stars INTEGER AS Int NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);
+
+getByMangaId:
+SELECT half_stars
+FROM rating
+WHERE manga_id = :mangaId;
+
+upsert:
+INSERT INTO rating(manga_id, half_stars)
+VALUES (:mangaId, :halfStars)
+ON CONFLICT(manga_id) DO UPDATE SET half_stars = excluded.half_stars;
+
+delete:
+DELETE FROM rating
+WHERE manga_id = :mangaId;

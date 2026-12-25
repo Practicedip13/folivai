@@ -25,7 +25,7 @@ data object SettingsBrowseScreen : SearchableSettings {
 
     @ReadOnlyComposable
     @Composable
-    override fun getTitleRes() = MR.strings.browse
+    override fun getTitleRes() = MR.strings.discover
 
     @Composable
     override fun getPreferences(): List<Preference> {

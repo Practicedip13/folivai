@@ -43,6 +43,7 @@ class GlobalSearchViewModel(
 
     init {
         extensionFilter = initialExtensionFilter
+        if (pinnedSources.isEmpty()) setSourceFilter(SourceFilter.All)
         if (initialQuery.isNotBlank() || !initialExtensionFilter.isNullOrBlank()) {
             if (extensionFilter != null) {
                 // we're going to use custom extension filter instead

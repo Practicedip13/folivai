@@ -37,6 +37,7 @@ fun StatsScreen() {
         StatsScreenContent(
             state = state as StatsScreenState.Success,
             paddingValues = paddingValues,
+            onYearlyGoalChange = viewModel::setYearlyGoal,
         )
     }
 }

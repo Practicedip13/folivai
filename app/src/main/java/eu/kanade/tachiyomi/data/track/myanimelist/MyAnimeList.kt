@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.data.track.TrackerDependencies
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALOAuth
 import kotlinx.serialization.json.Json
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.i18n.MR
 import tachiyomi.domain.track.model.Track as DomainTrack
 
@@ -117,7 +118,7 @@ class MyAnimeList(
         }
     }
 
-    override suspend fun search(query: String): List<TrackSearch> {
+    override suspend fun search(query: String, contentType: ContentType): List<TrackSearch> {
         if (query.startsWith(SEARCH_ID_PREFIX)) {
             query.substringAfter(SEARCH_ID_PREFIX).trim().toIntOrNull()?.let { id ->
                 return listOf(api.getMangaDetails(id))
@@ -130,7 +131,7 @@ class MyAnimeList(
             }
         }
 
-        return api.search(query)
+        return api.search(query, novels = contentType.isText)
     }
 
     override suspend fun refresh(track: Track): Track {

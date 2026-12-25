@@ -9,6 +9,8 @@ data class LibraryItem(
     val isLocal: Boolean,
     val sourceName: String,
     val sourceLanguage: String,
+    /** From 0 to 1, or null when it isn't started. */
+    val progress: Float?,
     val badges: Badges,
 ) {
     val id: Long = libraryManga.id

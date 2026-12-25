@@ -21,7 +21,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -131,6 +134,14 @@ class DownloadCache(
         }
 
         storageManager.changes
+            .onEach { invalidateCache() }
+            .launchIn(scope)
+
+        // Chapters can be there before the source they belong to is installed
+        sourceManager.sources
+            .map { sources -> sources.mapTo(HashSet()) { it.id } }
+            .distinctUntilChanged()
+            .drop(1)
             .onEach { invalidateCache() }
             .launchIn(scope)
     }

@@ -1,0 +1,17 @@
+{
+  "uniqueId": "app.mihon:mihon",
+  "name": "Mihon",
+  "description": "Folivai is built on it.",
+  "website": "https://github.com/mihonapp/mihon",
+  "developers": [
+    {
+      "name": "Mihon Open Source Project"
+    },
+    {
+      "name": "Javier Tomás"
+    }
+  ],
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

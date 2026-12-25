@@ -17,8 +17,10 @@ import eu.kanade.tachiyomi.data.track.TrackerManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.history.interactor.GetTotalReadDuration
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -26,7 +28,10 @@ import tachiyomi.domain.library.service.LibraryPreferences.Companion.MANGA_HAS_U
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.MANGA_NON_COMPLETED
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.MANGA_NON_READ
 import tachiyomi.domain.manga.interactor.GetLibraryManga
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.manga.model.MangaStatus
+import tachiyomi.domain.reading.interactor.GetReadingActivity
+import tachiyomi.domain.reading.service.ReadingPreferences
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
 import tachiyomi.source.local.isLocal
@@ -41,6 +46,8 @@ class StatsViewModel(
     private val getTracksPerManga: GetTracksPerManga,
     private val preferences: LibraryPreferences,
     private val trackerManager: TrackerManager,
+    private val getReadingActivity: GetReadingActivity,
+    private val readingPreferences: ReadingPreferences,
 ) : ViewModel() {
 
     val state: StateFlow<StatsScreenState>
@@ -69,7 +76,7 @@ class StatsViewModel(
 
             val titlesStatData = StatsData.Titles(
                 globalUpdateItemCount = getGlobalUpdateItemCount(libraryManga),
-                startedMangaCount = distinctLibraryManga.count { it.hasStarted },
+                startedMangaCount = distinctLibraryManga.count { it.hasStarted || it.lastRead != null },
                 localMangaCount = distinctLibraryManga.count { it.manga.isLocal() },
             )
 
@@ -85,8 +92,18 @@ class StatsViewModel(
                 trackerCount = loggedInTrackers.size,
             )
 
-            state.update {
-                StatsScreenState.Success(
+            combine(
+                getReadingActivity.subscribe(),
+                readingPreferences.yearlyGoalBooks.changes(),
+            ) { activity, yearlyGoal ->
+                StatsData.Reading(
+                    activity = activity,
+                    finishedThisYear = distinctLibraryManga.count { it.isBookFinishedIn(activity.today.year) },
+                    yearlyGoal = yearlyGoal,
+                )
+            }.collect { reading ->
+                state.value = StatsScreenState.Success(
+                    reading = reading,
                     overview = overviewStatData,
                     titles = titlesStatData,
                     chapters = chaptersStatData,
@@ -95,6 +112,14 @@ class StatsViewModel(
             }
         }
     }
+
+    fun setYearlyGoal(books: Int) {
+        readingPreferences.yearlyGoalBooks.set(books)
+    }
+
+    private fun LibraryManga.isBookFinishedIn(year: Int): Boolean =
+        manga.contentType == ContentType.Book && totalChapters > 0 && unreadCount == 0L &&
+            lastRead?.toLocalDateTime(TimeZone.currentSystemDefault())?.year == year
 
     private fun getGlobalUpdateItemCount(libraryManga: List<LibraryManga>): Int {
         val includedCategories = preferences.updateCategories.get().map { it.toLong() }

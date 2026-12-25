@@ -18,6 +18,9 @@
 -keep,allowoptimization class uy.kohesive.injekt.** { public protected *; }
 -keep,allowoptimization class com.squareup.zstd.** { public protected *; }
 
+# QuickJS finds what plugins can call through reflection
+-keep interface eu.kanade.tachiyomi.source.novel.NovelPluginHost { *; }
+
 -keepclassmembers class * implements java.io.Serializable {
     java.lang.Object writeReplace();
     java.lang.Object readResolve();

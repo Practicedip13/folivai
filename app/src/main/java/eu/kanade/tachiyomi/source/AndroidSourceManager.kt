@@ -6,11 +6,14 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.source.book.BookSources
+import eu.kanade.tachiyomi.source.novel.NovelPluginManager
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -30,6 +33,8 @@ class AndroidSourceManager(
     private val extensionManager: ExtensionManager,
     private val sourceRepository: StubSourceRepository,
     private val localSource: LocalSource,
+    private val bookSources: BookSources,
+    private val novelPluginManager: NovelPluginManager,
     private val downloadManager: Lazy<DownloadManager>,
 ) : SourceManager {
 
@@ -46,16 +51,14 @@ class AndroidSourceManager(
 
     init {
         scope.launch {
-            extensionManager.loadedExtensionsFlow
-                .collectLatest { extensions ->
+            combine(extensionManager.loadedExtensionsFlow, novelPluginManager.sources, ::Pair)
+                .collectLatest { (extensions, novelSources) ->
                     val mutableMap = ConcurrentHashMap<Long, Source>(
-                        mapOf(LocalSource.ID to localSource),
+                        bookSources.all.associateBy<Source, Long> { it.id } + (LocalSource.ID to localSource),
                     )
-                    extensions.forEach { extension ->
-                        extension.sources.forEach {
-                            mutableMap[it.id] = it
-                            registerStubSource(StubSource.from(it))
-                        }
+                    (extensions.flatMap { it.sources } + novelSources).forEach {
+                        mutableMap[it.id] = it
+                        registerStubSource(StubSource.from(it))
                     }
                     sourcesMapFlow.value = mutableMap
                 }

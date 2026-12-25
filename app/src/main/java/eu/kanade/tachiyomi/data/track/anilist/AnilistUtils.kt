@@ -12,6 +12,7 @@ import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
+import mihon.graphql.anilist.AniListSearchNovelsQuery
 import mihon.graphql.anilist.fragment.MangaFragment
 import mihon.graphql.anilist.type.MediaListStatus
 import mihon.graphql.anilist.type.ScoreFormat
@@ -70,6 +71,10 @@ internal fun AniListGetLibMangaQuery.MediaList.toTrack(trackId: Long): Track {
 }
 
 internal fun AniListSearchMangaQuery.Medium.toTrackSearch(trackId: Long): TrackSearch {
+    return mangaFragment.toTrackSearch(trackId)
+}
+
+internal fun AniListSearchNovelsQuery.Medium.toTrackSearch(trackId: Long): TrackSearch {
     return mangaFragment.toTrackSearch(trackId)
 }
 

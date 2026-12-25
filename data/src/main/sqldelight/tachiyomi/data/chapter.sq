@@ -155,3 +155,12 @@ SET remote_name = :remoteName,
     remote_stats = :remoteStats,
     remote_has_music = :remoteHasMusic
 WHERE id = :id;
+
+-- Manga is counted in chapters, which the library has already
+getTextProgress:
+SELECT C.manga_id, avg(iif(C.user_read, 10000, C.user_last_page_read))
+FROM chapter C
+JOIN manga M ON M.id = C.manga_id
+WHERE M.user_favorite_at IS NOT NULL
+AND M.user_content_type != 0
+GROUP BY C.manga_id;

@@ -1,0 +1,45 @@
+import kotlin.time.Instant;
+
+-- One row for every time something was read, since history only keeps the last time of each chapter
+CREATE TABLE reading_session(
+    id INTEGER NOT NULL PRIMARY KEY,
+    manga_id INTEGER NOT NULL,
+    read_at INTEGER AS Instant NOT NULL,
+    duration INTEGER NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);
+
+CREATE INDEX reading_session_manga_id_index ON reading_session(manga_id);
+CREATE INDEX reading_session_read_at_index ON reading_session(read_at);
+
+getSince:
+SELECT reading_session.manga_id, read_at, duration, user_content_type
+FROM reading_session
+JOIN manga ON manga.id = reading_session.manga_id
+WHERE read_at >= :since
+ORDER BY read_at;
+
+getByMangaIds:
+SELECT manga_id, read_at, duration
+FROM reading_session
+WHERE manga_id IN :mangaIds
+ORDER BY manga_id, read_at;
+
+insertForChapter:
+INSERT INTO reading_session(manga_id, read_at, duration)
+SELECT manga_id, :readAt, :duration
+FROM chapter
+WHERE id = :chapterId;
+
+insertIfMissing:
+INSERT INTO reading_session(manga_id, read_at, duration)
+SELECT :mangaId, :readAt, :duration
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM reading_session
+    WHERE manga_id = :mangaId AND read_at = :readAt
+);
+
+deleteAll:
+DELETE FROM reading_session;

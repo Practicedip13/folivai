@@ -1,0 +1,14 @@
+mutation HardcoverAddRead(
+  $user_book_id: Int!,
+  $progress_pages: Int!,
+  $started_at: date,
+  $finished_at: date,
+) {
+  insert_user_book_read(
+    user_book_id: $user_book_id,
+    user_book_read: { progress_pages: $progress_pages, started_at: $started_at, finished_at: $finished_at },
+  ) {
+    id
+    error
+  }
+}

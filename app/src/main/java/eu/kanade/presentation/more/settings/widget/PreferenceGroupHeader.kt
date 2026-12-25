@@ -8,7 +8,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun PreferenceGroupHeader(title: String, highlighted: Boolean = false) {
@@ -21,9 +24,8 @@ fun PreferenceGroupHeader(title: String, highlighted: Boolean = false) {
     ) {
         Text(
             text = title,
-            color = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
-            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
         )
     }
 }

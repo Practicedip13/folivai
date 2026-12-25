@@ -13,6 +13,8 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
+import tachiyomi.domain.chapter.service.pagesRead
+import tachiyomi.domain.chapter.service.textProgress
 import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.track.interactor.UpsertTrack
@@ -30,7 +32,8 @@ class AddTracks(
     // TODO: update all trackers based on common data
     suspend fun bind(tracker: Tracker, item: Track, mangaId: Long) = withContext(Dispatchers.IO) {
         val allChapters = getChaptersByMangaId.await(mangaId)
-        val hasReadChapters = allChapters.any { it.read }
+        val bookProgress = allChapters.textProgress()
+        val hasReadChapters = if (tracker.tracksPages) bookProgress > 0 else allChapters.any { it.read }
         val _ = tracker.bind(item, hasReadChapters)
 
         var track = item.toDomainTrack(idRequired = false) ?: return@withContext
@@ -40,11 +43,15 @@ class AddTracks(
         // TODO: merge into [SyncChapterProgressWithTrack]?
         // Update chapter progress if newer chapters marked read locally
         if (hasReadChapters) {
-            val latestLocalReadChapterNumber = allChapters
-                .sortedBy { it.chapterNumber }
-                .takeWhile { it.read }
-                .lastOrNull()
-                ?.chapterNumber ?: -1.0
+            val latestLocalReadChapterNumber = if (tracker.tracksPages) {
+                pagesRead(bookProgress, track.totalChapters)
+            } else {
+                allChapters
+                    .sortedBy { it.chapterNumber }
+                    .takeWhile { it.read }
+                    .lastOrNull()
+                    ?.chapterNumber ?: -1.0
+            }
 
             if (latestLocalReadChapterNumber > track.lastChapterRead) {
                 track = track.copy(

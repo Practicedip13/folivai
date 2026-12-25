@@ -75,7 +75,10 @@ class HistoryRepositoryImpl(
 
     override suspend fun deleteAllHistory(): Boolean {
         return try {
-            database.historyQueries.removeAllHistory()
+            database.transaction {
+                database.historyQueries.removeAllHistory()
+                database.reading_sessionQueries.deleteAll()
+            }
             true
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, throwable = e)
@@ -89,11 +92,20 @@ class HistoryRepositoryImpl(
 
     override suspend fun upsertHistory(historyUpdate: HistoryUpdate) {
         try {
-            database.historyQueries.upsert(
-                chapterId = historyUpdate.chapterId,
-                readAt = historyUpdate.readAt,
-                readDuration = historyUpdate.sessionReadDuration,
-            )
+            database.transaction {
+                database.historyQueries.upsert(
+                    chapterId = historyUpdate.chapterId,
+                    readAt = historyUpdate.readAt,
+                    readDuration = historyUpdate.sessionReadDuration,
+                )
+                if (historyUpdate.sessionReadDuration > 0) {
+                    database.reading_sessionQueries.insertForChapter(
+                        readAt = historyUpdate.readAt,
+                        duration = historyUpdate.sessionReadDuration,
+                        chapterId = historyUpdate.chapterId,
+                    )
+                }
+            }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, throwable = e)
         }

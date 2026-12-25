@@ -1,0 +1,21 @@
+query HardcoverGetBooks(
+  $ids: [Int!]!,
+) {
+  books(where: { id: { _in: $ids } }) {
+    id
+    title
+    slug
+    pages
+    description
+    release_year
+    image {
+      url
+    }
+    contributions {
+      contribution
+      author {
+        name
+      }
+    }
+  }
+}

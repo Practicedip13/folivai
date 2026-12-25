@@ -1,0 +1,7 @@
+mutation HardcoverDeleteBook(
+  $id: Int!,
+) {
+  delete_user_book(id: $id) {
+    id
+  }
+}

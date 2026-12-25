@@ -69,6 +69,23 @@ object DatabaseBindings {
             historyAdapter = History.Adapter(
                 read_atAdapter = InstantColumnAdapter,
             ),
+            reading_sessionAdapter = Reading_session.Adapter(
+                read_atAdapter = InstantColumnAdapter,
+            ),
+            highlightAdapter = Highlight.Adapter(
+                sectionAdapter = IntColumnAdapter,
+                start_offsetAdapter = IntColumnAdapter,
+                end_offsetAdapter = IntColumnAdapter,
+                progressAdapter = IntColumnAdapter,
+                colorAdapter = HighlightColorColumnAdapter,
+                created_atAdapter = InstantColumnAdapter,
+            ),
+            paper_bookAdapter = Paper_book.Adapter(
+                page_countAdapter = IntColumnAdapter,
+            ),
+            ratingAdapter = Rating.Adapter(
+                half_starsAdapter = IntColumnAdapter,
+            ),
             mangaAdapter = Manga.Adapter(
                 remote_genreAdapter = StringListColumnAdapter,
                 remote_statusAdapter = MangaStatusColumnAdapter,
@@ -85,6 +102,7 @@ object DatabaseBindings {
                 state_chapter_last_updateAdapter = InstantColumnAdapter,
                 state_chapter_next_updateAdapter = InstantColumnAdapter,
                 state_cover_last_modifiedAdapter = InstantColumnAdapter,
+                user_content_typeAdapter = ContentTypeColumnAdapter,
             ),
             chapterAdapter = Chapter.Adapter(
                 remote_scanlatorsAdapter = StringListColumnAdapter,

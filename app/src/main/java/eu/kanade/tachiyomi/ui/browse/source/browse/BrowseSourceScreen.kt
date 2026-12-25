@@ -27,12 +27,12 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.BrowseSourceContent
 import eu.kanade.presentation.browse.MissingSourceScreen
 import eu.kanade.presentation.browse.components.BrowseSourceToolbar
+import eu.kanade.presentation.browse.components.DropboxSyncStatus
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.manga.DuplicateMangaDialog
@@ -52,14 +52,13 @@ import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
-import tachiyomi.core.common.Constants
+import tachiyomi.domain.source.model.BookSourceIds
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
-import tachiyomi.source.local.LocalSource
 
 @Composable
 fun BrowseSourceScreen(
@@ -97,10 +96,8 @@ fun BrowseSourceScreen(
 
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
-    val uriHandler = LocalUriHandler.current
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val onHelpClick = { uriHandler.openUri(LocalSource.HELP_URL) }
     val onWebViewClick = f@{
         val httpSource = source as? HttpSource ?: return@f
         navigator.push(
@@ -131,7 +128,6 @@ fun BrowseSourceScreen(
                     onDisplayModeChange = { viewModel.displayMode = it },
                     navigateUp = navigateUp,
                     onWebViewClick = onWebViewClick,
-                    onHelpClick = onHelpClick,
                     onSettingsClick = { navigator.push(SourcePreferencesRoute(sourceId)) },
                     onSearch = viewModel::search,
                 )
@@ -199,6 +195,8 @@ fun BrowseSourceScreen(
                     }
                 }
 
+                if (sourceId == BookSourceIds.DROPBOX) DropboxSyncStatus()
+
                 HorizontalDivider()
             }
         },
@@ -212,8 +210,6 @@ fun BrowseSourceScreen(
             snackbarHostState = snackbarHostState,
             contentPadding = paddingValues,
             onWebViewClick = onWebViewClick,
-            onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
-            onLocalSourceHelpClick = onHelpClick,
             onMangaClick = { navigator.push(MangaRoute(it.id, true)) },
             onMangaLongClick = { manga ->
                 scope.launch(Dispatchers.IO) {

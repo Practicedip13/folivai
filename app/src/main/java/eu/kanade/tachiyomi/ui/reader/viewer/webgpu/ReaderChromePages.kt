@@ -34,7 +34,7 @@ import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.presentation.core.components.CombinedCircularProgressIndicator
-import tachiyomi.source.local.isLocal
+import tachiyomi.source.local.isFileBased
 
 /** The side padding `PagerTransitionHolder` gave the same transition view. */
 private const val TRANSITION_SIDE_PADDING = 64
@@ -197,7 +197,7 @@ class TransitionPage(
     /** `ReaderTransitionView.bind`'s answer, which reads the disk. */
     private suspend fun isDownloaded(transition: ChapterTransition): Boolean {
         val manga = viewer.activity.viewModel.manga ?: return false
-        if (manga.isLocal()) return true
+        if (manga.isFileBased()) return true
         val chapter = transition.to?.chapter ?: return false
         val source = viewer.activity.viewModel.source ?: return false
         return viewer.downloadManager.isChapterDownloadedOnDisk(

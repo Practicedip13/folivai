@@ -230,6 +230,7 @@ class MangaRepositoryImpl(
                     remoteExtraInfo = it.extraInfo,
                     remoteTrackers = it.trackers,
                     remoteStats = it.stats,
+                    userContentType = it.contentType,
                     updateTitle = it.title.isNotBlank(),
                     updateCover = !it.thumbnailUrl.isNullOrBlank(),
                     updateDetails = it.initialized,
@@ -289,6 +290,7 @@ class MangaRepositoryImpl(
                         stateCoverLastModified = coverLastModified,
                         id = id,
                         userNotes = notes,
+                        userContentType = contentType,
                     )
                 }
             }

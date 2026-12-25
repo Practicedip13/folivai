@@ -1,0 +1,6 @@
+query HardcoverGetCurrentUser {
+  me {
+    id
+    username
+  }
+}

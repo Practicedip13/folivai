@@ -1,0 +1,23 @@
+import kotlin.Int;
+
+-- Books read on paper, whose pages the reader counts
+CREATE TABLE paper_book(
+    manga_id INTEGER NOT NULL PRIMARY KEY,
+    page_count INTEGER AS Int NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);
+
+getPageCount:
+SELECT page_count
+FROM paper_book
+WHERE manga_id = :mangaId;
+
+getPageCounts:
+SELECT manga_id, page_count
+FROM paper_book;
+
+upsert:
+INSERT INTO paper_book(manga_id, page_count)
+VALUES (:mangaId, :pageCount)
+ON CONFLICT(manga_id) DO UPDATE SET page_count = excluded.page_count;

@@ -20,7 +20,7 @@ import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.history.components.HistoryItem
-import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import eu.kanade.presentation.theme.FolivaiPreviewTheme
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.ui.history.HistoryViewModel
 import kotlinx.datetime.LocalDate
@@ -42,6 +42,7 @@ fun HistoryScreen(
     state: HistoryViewModel.State,
     snackbarHostState: SnackbarHostState,
     onSearchQueryChange: (String?) -> Unit,
+    onNavigateUp: () -> Unit,
     onClickCover: (mangaId: Long) -> Unit,
     onClickResume: (mangaId: Long, chapterId: Long) -> Unit,
     onClickFavorite: (mangaId: Long) -> Unit,
@@ -51,6 +52,7 @@ fun HistoryScreen(
         topBar = { scrollBehavior ->
             SearchToolbar(
                 titleContent = { AppBarTitle(stringResource(MR.strings.history)) },
+                navigateUp = onNavigateUp,
                 searchQuery = state.searchQuery,
                 onChangeSearchQuery = onSearchQueryChange,
                 actions = {
@@ -170,11 +172,12 @@ internal fun HistoryScreenPreviews(
     @PreviewParameter(HistoryviewModelStateProvider::class)
     historyState: HistoryViewModel.State,
 ) {
-    TachiyomiPreviewTheme {
+    FolivaiPreviewTheme {
         HistoryScreen(
             state = historyState,
             snackbarHostState = SnackbarHostState(),
             onSearchQueryChange = {},
+            onNavigateUp = {},
             onClickCover = {},
             onClickResume = { _, _ -> run {} },
             onDialogChange = {},

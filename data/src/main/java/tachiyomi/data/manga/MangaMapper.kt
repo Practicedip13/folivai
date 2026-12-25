@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.source.model.UpdateStrategy
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.ContentRating
+import tachiyomi.domain.manga.model.ContentType
 import tachiyomi.domain.manga.model.ExternalLink
 import tachiyomi.domain.manga.model.ExtraInfo
 import tachiyomi.domain.manga.model.Manga
@@ -49,6 +50,7 @@ object MangaMapper {
         stateChapterFetchInterval: Long,
         stateCoverLastModified: Instant?,
         stateInitialized: Boolean,
+        userContentType: ContentType,
     ): Manga = Manga(
         id = id,
         source = sourceId,
@@ -82,6 +84,7 @@ object MangaMapper {
         initialized = stateInitialized,
         notes = userNotes,
         memo = remoteMemo,
+        contentType = userContentType,
     )
 
     fun mapLibraryManga(
@@ -117,6 +120,7 @@ object MangaMapper {
         stateChapterFetchInterval: Long,
         stateCoverLastModified: Instant?,
         stateInitialized: Boolean,
+        userContentType: ContentType,
         totalCount: Long,
         readCount: Double,
         latestUpload: Instant?,
@@ -158,6 +162,7 @@ object MangaMapper {
             stateChapterFetchInterval = stateChapterFetchInterval,
             stateCoverLastModified = stateCoverLastModified,
             stateInitialized = stateInitialized,
+            userContentType = userContentType,
         ),
         categories = categories.split(",").map { it.toLong() },
         totalChapters = totalCount,
@@ -201,6 +206,7 @@ object MangaMapper {
         stateChapterFetchInterval: Long,
         stateCoverLastModified: Instant?,
         stateInitialized: Boolean,
+        userContentType: ContentType,
         chapterCount: Long,
     ): MangaWithChapterCount = MangaWithChapterCount(
         manga = mapManga(
@@ -236,6 +242,7 @@ object MangaMapper {
             stateChapterFetchInterval = stateChapterFetchInterval,
             stateCoverLastModified = stateCoverLastModified,
             stateInitialized = stateInitialized,
+            userContentType = userContentType,
         ),
         chapterCount = chapterCount,
     )

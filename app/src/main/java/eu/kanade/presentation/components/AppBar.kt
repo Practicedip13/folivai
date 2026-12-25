@@ -15,8 +15,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TooltipAnchorPosition
@@ -153,7 +155,13 @@ fun AppBar(
                     }
                 }
             },
-            title = titleContent,
+            title = {
+                val isTabPage = navigateUp == null && !isActionMode
+                ProvideTextStyle(
+                    if (isTabPage) MaterialTheme.typography.headlineMedium else LocalTextStyle.current,
+                    titleContent,
+                )
+            },
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
@@ -287,14 +295,26 @@ fun SearchToolbar(
     val currentOnChangeSearchQuery by rememberUpdatedState(onChangeSearchQuery)
     val searchOpen by rememberUpdatedState(searchQuery != null)
 
+    // What was typed comes back later, when more can have been typed already
+    val reported = remember { mutableListOf<String>() }
+
     LaunchedEffect(searchFieldState) {
         snapshotFlow { searchFieldState.text.toString() }
             .drop(1)
-            .collect { if (searchOpen) currentOnChangeSearchQuery(it) }
+            .collect {
+                if (searchOpen) {
+                    reported.add(it)
+                    currentOnChangeSearchQuery(it)
+                }
+            }
     }
     LaunchedEffect(searchQuery) {
         when {
-            searchQuery == null -> searchFieldState.clearText()
+            searchQuery == null -> {
+                reported.clear()
+                searchFieldState.clearText()
+            }
+            searchQuery in reported -> reported.subList(0, reported.indexOf(searchQuery) + 1).clear()
             searchQuery != searchFieldState.text.toString() -> {
                 searchFieldState.setTextAndPlaceCursorAtEnd(searchQuery)
             }

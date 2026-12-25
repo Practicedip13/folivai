@@ -1,0 +1,14 @@
+{
+  "uniqueId": "com.github.googlefonts:literata",
+  "name": "Literata",
+  "description": "The typeface of the headings and of the text reader.",
+  "website": "https://github.com/googlefonts/literata",
+  "developers": [
+    {
+      "name": "The Literata Project Authors"
+    }
+  ],
+  "licenses": [
+    "literata-ofl"
+  ]
+}

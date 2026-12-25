@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.combine
 import tachiyomi.core.common.util.lang.compareToWithCollator
 import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.repository.SourceRepository
-import tachiyomi.source.local.isLocal
+import tachiyomi.source.local.isFileBased
 import java.util.Collections
 
 @Inject
@@ -23,7 +23,7 @@ class GetSourcesWithFavoriteCount(
             repository.getSourcesWithFavoriteCount(),
         ) { direction, mode, list ->
             list
-                .filterNot { it.first.isLocal() }
+                .filterNot { it.first.isFileBased() }
                 .sortedWith(sortFn(direction, mode))
         }
     }

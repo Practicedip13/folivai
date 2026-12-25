@@ -181,6 +181,18 @@ class DownloadManager(
     }
 
     /**
+     * Returns the text of a downloaded chapter, or null if it isn't downloaded.
+     */
+    suspend fun getChapterText(source: Source, manga: Manga, chapter: Chapter): String? {
+        val chapterDir = provider.findChapterDir(chapter.name, chapter.scanlator, chapter.url, manga.title, source)
+        return withContext(Dispatchers.IO) {
+            chapterDir?.findFile(Downloader.CHAPTER_TEXT_FILE)?.openInputStream()?.use { input ->
+                input.readBytes().decodeToString()
+            }
+        }
+    }
+
+    /**
      * Returns the ids of the downloaded chapters among the given chapters of the manga.
      *
      * @param chapters the chapters to query, all of [manga].

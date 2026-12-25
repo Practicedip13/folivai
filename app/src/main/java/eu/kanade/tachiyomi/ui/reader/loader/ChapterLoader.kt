@@ -1,17 +1,23 @@
 package eu.kanade.tachiyomi.ui.reader.loader
 
 import android.content.Context
+import com.hippo.unifile.UniFile
 import eu.kanade.domain.chapter.model.toSChapter
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.book.BookSource
+import eu.kanade.tachiyomi.source.book.openFile
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.ui.reader.PageProgress
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import mihon.core.archive.PdfReader
 import mihon.core.archive.archiveReader
 import mihon.core.archive.epubReader
+import mihon.core.archive.pdfReader
 import mihon.data.cache.ChapterCache
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
@@ -20,6 +26,7 @@ import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.io.Format
+import java.io.IOException
 
 /**
  * Loader used to retrieve the [PageLoader] for a given chapter.
@@ -64,6 +71,9 @@ class ChapterLoader(
                 if (pages.isEmpty()) {
                     throw Exception(context.stringResource(MR.strings.page_list_empty_error))
                 }
+                if (manga.contentType.isText && !chapter.chapter.read) {
+                    chapter.requestedPage = PageProgress.pageOf(chapter.chapter.lastPageRead, pages.size)
+                }
 
                 chapter.state = ReaderChapter.State.Loaded(pages)
             } catch (e: Throwable) {
@@ -101,11 +111,16 @@ class ChapterLoader(
                 downloadManager,
                 downloadProvider,
             )
-            source is LocalSource -> source.getFormat(chapter.chapter.toSChapter()).let { format ->
-                when (format) {
+            source is LocalSource || source is BookSource -> {
+                when (val format = source.openFile(chapter.chapter.toSChapter())!!) {
                     is Format.Directory -> DirectoryPageLoader(format.file)
                     is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context))
                     is Format.Epub -> EpubPageLoader(format.file.epubReader(context))
+                    is Format.Pdf -> PdfPageLoader(
+                        openPdf(format.file),
+                        // Wider than the screen, so there is some detail left to zoom into
+                        pageWidth = context.resources.displayMetrics.let { minOf(it.widthPixels, it.heightPixels) } * 2,
+                    )
                 }
             }
             source is HttpSource -> HttpPageLoader(chapter, source, chapterCache, appScope, canLoadAhead) {
@@ -114,5 +129,11 @@ class ChapterLoader(
             source is StubSource -> error(context.stringResource(MR.strings.source_not_installed, source.toString()))
             else -> error(context.stringResource(MR.strings.loader_not_implemented_error))
         }
+    }
+
+    private fun openPdf(file: UniFile): PdfReader = try {
+        file.pdfReader(context)
+    } catch (e: SecurityException) {
+        throw IOException(context.stringResource(MR.strings.pdf_locked), e)
     }
 }

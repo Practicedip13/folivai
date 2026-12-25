@@ -12,8 +12,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.util.system.LocaleHelper
+import tachiyomi.domain.source.model.BookSourceIds
 import tachiyomi.domain.source.model.Source
+import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
@@ -27,8 +30,11 @@ fun BaseSourceItem(
     action: @Composable RowScope.(Source) -> Unit = {},
     content: @Composable RowScope.(Source, String?) -> Unit = defaultContent,
 ) {
-    val sourceLangString = LocaleHelper.getSourceDisplayName(source.lang, LocalContext.current).takeIf {
-        showLanguageInContent
+    val description = BOOK_SOURCE_DESCRIPTIONS[source.id]
+    val sourceLangString = when {
+        !showLanguageInContent -> null
+        description != null -> stringResource(description)
+        else -> LocaleHelper.getSourceDisplayName(source.lang, LocalContext.current)
     }
     BaseBrowseItem(
         modifier = modifier,
@@ -39,6 +45,13 @@ fun BaseSourceItem(
         content = { content.invoke(this, source, sourceLangString) },
     )
 }
+
+/** Books have no language, and it isn't clear from the names what these are for. */
+private val BOOK_SOURCE_DESCRIPTIONS = mapOf(
+    BookSourceIds.DEVICE to MR.strings.book_source_device_info,
+    BookSourceIds.DROPBOX to MR.strings.book_source_dropbox_info,
+    BookSourceIds.PAPER to MR.strings.book_source_paper_info,
+)
 
 private val defaultIcon: @Composable RowScope.(Source) -> Unit = { source ->
     SourceIcon(source = source, modifier = Modifier.size(48.dp))

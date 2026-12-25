@@ -57,7 +57,8 @@ abstract class BaseSourcePagingSource(
             val source = source()
             val mangasPage = withContext(Dispatchers.IO) {
                 requestNextPage(source, page.toInt())
-                    .takeIf { it.mangas.isNotEmpty() }
+                    // Some sources only find out that a page was the last one from the next being empty
+                    .takeIf { it.mangas.isNotEmpty() || page > 1 }
                     ?: throw NoResultsException()
             }
 

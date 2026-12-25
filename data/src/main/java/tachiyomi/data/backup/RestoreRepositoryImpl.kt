@@ -11,12 +11,14 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.data.Database
+import tachiyomi.domain.backup.model.RestoredHighlight
 import tachiyomi.domain.backup.model.RestoredHistory
 import tachiyomi.domain.backup.model.RestoredManga
 import tachiyomi.domain.backup.repository.RestoreRepository
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.ContentAccess
 import tachiyomi.domain.chapter.repository.ChapterRepository
+import tachiyomi.domain.highlight.repository.HighlightRepository
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.repository.MangaRepository
@@ -33,6 +35,7 @@ class RestoreRepositoryImpl(
     private val mangaRepository: MangaRepository,
     private val chapterRepository: ChapterRepository,
     private val trackRepository: TrackRepository,
+    private val highlightRepository: HighlightRepository,
 ) : RestoreRepository {
 
     override suspend fun restoreManga(entries: List<RestoredManga>, update: suspend (Manga) -> MangaUpdate) {
@@ -60,7 +63,27 @@ class RestoreRepositoryImpl(
         restoreTracking(manga, entry.tracks)
         restoreHistory(manga, entry.history)
         restoreExcludedScanlators(manga, entry.excludedScanlators)
+        entry.readingSessions.forEach { (readAt, duration) ->
+            database.reading_sessionQueries.insertIfMissing(manga.id, readAt, duration.inWholeMilliseconds)
+        }
+        restoreHighlights(manga, entry.highlights)
+        entry.pageCount?.let { database.paper_bookQueries.upsert(manga.id, it) }
+        entry.halfStars?.let { database.ratingQueries.upsert(manga.id, it) }
         return manga
+    }
+
+    private suspend fun restoreHighlights(manga: Manga, restoredHighlights: List<RestoredHighlight>) {
+        if (restoredHighlights.isEmpty()) return
+        val chapterIdsByUrl = chapterRepository.getChapterByMangaId(manga.id).associate { it.url to it.id }
+        val existing = highlightRepository.getByMangaIds(listOf(manga.id))[manga.id].orEmpty()
+            .mapTo(HashSet()) { Triple(it.chapterId, it.createdAt, it.quote) }
+
+        restoredHighlights.forEach { (chapterUrl, highlight) ->
+            val chapterId = chapterIdsByUrl[chapterUrl] ?: return@forEach
+            if (existing.add(Triple(chapterId, highlight.createdAt, highlight.quote))) {
+                highlightRepository.insert(highlight.copy(mangaId = manga.id, chapterId = chapterId))
+            }
+        }
     }
 
     private fun mergeManga(manga: Manga, dbManga: Manga): Manga {
@@ -97,6 +120,7 @@ class RestoreRepositoryImpl(
             // Merge both backup and local data with local winning
             memo = JsonObject(manga.memo + dbManga.memo),
             nextUpdate = dbManga.nextUpdate ?: manga.nextUpdate,
+            contentType = if (dbManga.favorite) dbManga.contentType else manga.contentType,
         )
     }
 
@@ -118,6 +142,7 @@ class RestoreRepositoryImpl(
             id = manga.id,
             remoteUpdateStrategy = manga.updateStrategy,
             userNotes = manga.notes,
+            userContentType = manga.contentType,
             remoteMemo = manga.memo,
             remoteAltTitles = manga.altTitles,
             remoteBanner = manga.banner,
@@ -155,6 +180,7 @@ class RestoreRepositoryImpl(
             stateCoverLastModified = manga.coverLastModified,
             remoteUpdateStrategy = manga.updateStrategy,
             userNotes = manga.notes,
+            userContentType = manga.contentType,
             remoteMemo = manga.memo,
             remoteAltTitles = manga.altTitles,
             remoteBanner = manga.banner,

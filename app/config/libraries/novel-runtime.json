@@ -1,0 +1,14 @@
+{
+  "uniqueId": "app.folivai:novel-runtime",
+  "name": "Libraries for novel extensions",
+  "description": "@noble/ciphers, boolbase, cheerio, cheerio-select, core-js-pure, css-select, css-what, dayjs, dom-serializer, domelementtype, domhandler, domutils, entities, htmlparser2, long, nth-check, parse5, parse5-htmlparser2-tree-adapter, protobufjs.",
+  "website": "https://www.npmjs.com",
+  "developers": [
+    {
+      "name": "Their authors, named in the licences"
+    }
+  ],
+  "licenses": [
+    "novel-runtime-npm"
+  ]
+}

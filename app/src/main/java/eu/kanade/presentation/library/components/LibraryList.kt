@@ -46,6 +46,7 @@ internal fun LibraryList(
             MangaListItem(
                 isSelected = manga.id in selection,
                 title = manga.title,
+                progress = libraryItem.progress,
                 coverData = MangaCover(
                     mangaId = manga.id,
                     sourceId = manga.source,

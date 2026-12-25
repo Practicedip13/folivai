@@ -27,10 +27,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.CategoryRoute
+import mihon.core.navigation.DictionaryRoute
 import mihon.core.navigation.DownloadQueueRoute
+import mihon.core.navigation.HistoryRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.NotebookRoute
 import mihon.core.navigation.StatsRoute
-import mihon.core.navigation.SupportUsRoute
 import mihon.presentation.core.util.isTabletUi
 
 @Composable
@@ -45,14 +47,16 @@ fun MoreTab() {
         onDownloadedOnlyChange = { viewModel.downloadedOnly = it },
         incognitoMode = viewModel.incognitoMode,
         onIncognitoModeChange = { viewModel.incognitoMode = it },
+        onClickNotebook = { navigator.push(NotebookRoute) },
+        onClickHistory = { navigator.push(HistoryRoute) },
         onClickDownloadQueue = { navigator.push(DownloadQueueRoute) },
+        onClickDictionary = { navigator.push(DictionaryRoute) },
         onClickCategories = { navigator.push(CategoryRoute) },
         onClickStats = { navigator.push(StatsRoute) },
         onClickDataAndStorage = {
             navigator.openSettings(SettingsDataScreen, isTabletUi)
         },
         onClickSettings = { navigator.openSettings(twoPane = isTabletUi) },
-        onClickSupport = { navigator.push(SupportUsRoute) },
         onClickAbout = { navigator.openSettings(AboutRoute, isTabletUi) },
     )
 
