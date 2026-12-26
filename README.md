@@ -1,70 +1,97 @@
 <div align="center">
 
-<a href="https://mihon.app">
-    <img src="./.github/assets/logo.png" alt="Mihon logo" title="Mihon logo" width="80"/>
-</a>
+<img src="./.github/assets/logo.svg" alt="Folivai logo" width="96"/>
 
-# Mihon [App](#)
+# Folivai
 
-### Full-featured reader
-Discover and read manga, webtoons, comics, and more – easier than ever on your Android device.
+**Manga, novels and books in one Android app.**<br>
+Read them, keep your place, and track them where you already do.
 
-[![Discord server](https://img.shields.io/discord/1195734228319617024.svg?label=&labelColor=6A7EC2&color=7389D8&logo=discord&logoColor=FFFFFF)](https://discord.gg/mihon)
-[![GitHub downloads](https://img.shields.io/github/downloads/mihonapp/mihon/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://mihon.app/download)
+Android 8.0 or newer · [Apache-2.0](./LICENSE) · Built on [Mihon](https://github.com/mihonapp/mihon)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/mihonapp/mihon/build.yml?labelColor=27303D)](https://github.com/mihonapp/mihon/actions/workflows/build_push.yml)
-[![License: Apache-2.0](https://img.shields.io/github/license/mihonapp/mihon?labelColor=27303D&color=0877d2)](/LICENSE)
-[![Translation status](https://img.shields.io/weblate/progress/mihon?labelColor=27303D&color=946300)](https://hosted.weblate.org/engage/mihon/)
-
-## Download
-
-[![Mihon Stable](https://img.shields.io/github/release/mihonapp/mihon.svg?maxAge=3600&label=Stable&labelColor=06599d&color=043b69)](https://mihon.app/download)
-[![Mihon Beta](https://img.shields.io/github/v/release/mihonapp/mihon-preview.svg?maxAge=3600&label=Beta&labelColor=2c2c47&color=1c1c39)](https://mihon.app/download)
-
-*Requires Android 8.0 or higher.*
-
-## Features
-
-<div align="left">
-
-* Local reading of content.
-* A configurable reader with multiple viewers, reading directions and other settings.
-* Tracker support: [MyAnimeList](https://myanimelist.net/) and [AniList](https://anilist.co/) support.
-* Categories to organize your library.
-* Light and dark themes.
-* Schedule updating your library for new chapters.
-* Create backups locally to read offline or to your desired cloud service.
-* Plus much more...
+<img src="./.github/assets/today.png" alt="Today page with the book you are reading, today's minutes and your notebook" width="24%"/>
+<img src="./.github/assets/library.png" alt="Library with separate Manga, Novels and Books tabs" width="24%"/>
+<img src="./.github/assets/reader.png" alt="Text reader with a highlighted word" width="24%"/>
+<img src="./.github/assets/dictionary.png" alt="Dictionary open over the page being read" width="24%"/>
 
 </div>
 
-## Contributing
+## What it does
 
-[Code of conduct](./CODE_OF_CONDUCT.md) · [Contributing guide](./CONTRIBUTING.md)
+### One library, three shelves
 
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+Manga, novels and books each have their own tab, progress and trackers. Manga counts chapters, while novels and books show how much you have read.
 
-Before reporting a new issue, take a look at the [FAQ](https://mihon.app/docs/faq/general), the [changelog](https://mihon.app/changelogs/) and the already opened [issues](https://github.com/mihonapp/mihon/issues); if you got any questions, join our [Discord server](https://discord.gg/mihon).
+### Read from
 
+| | Where it comes from |
+|---|---|
+| **Manga** | Mihon and Tachiyomi extensions, or your own files (CBZ, ZIP, RAR, 7z, EPUB and image folders) |
+| **Novels** | [LNReader](https://github.com/lnreader/lnreader) extensions |
+| **Books** | EPUB and PDF files from a folder on your phone or from your Dropbox |
+| **Paper books** | Look one up on Open Library, then time your reading and log pages |
 
-### Repositories
+Folivai comes with no extensions and no content. You add your own.
 
-[![mihonapp/website - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=website&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/website/)
-[![mihonapp/bitmap.kt - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=bitmap.kt&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/bitmap.kt/)
+### A reader made for text
 
-### Credits
+- Text size, line height, margins, fonts and seven page colours
+- Read aloud, search, a contents list, and the time left in the chapter
+- Highlights, notes and quotes, collected in a notebook
+- An English dictionary with about 128,000 words and phrases that works offline. Hold a word and tap **Define**
 
-Thank you to all the people who have contributed!
+### Track what you read
 
-<a href="https://github.com/mihonapp/mihon/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=mihonapp/mihon" alt="Mihon app contributors" title="Mihon app contributors" width="800"/>
-</a>
+| Tracker | Manga | Novels | Books |
+|---|:---:|:---:|:---:|
+| [MyAnimeList](https://myanimelist.net) | ✓ | ✓ | |
+| [AniList](https://anilist.co) | ✓ | ✓ | |
+| [NovelUpdates](https://www.novelupdates.com) | | ✓ | |
+| [Hardcover](https://hardcover.app) | | | ✓ |
 
-### Disclaimer
+There is also a yearly goal, a daily reading streak, half-star ratings, statistics, and import from Goodreads and StoryGraph.
 
-The developer(s) of this application does not have any affiliation with the content providers available, and this application hosts zero content.
+### Bring your library
 
-### License
+Folivai restores `.tachibk` backups from Mihon. It installs next to Mihon as a separate app.
+
+## Get it
+
+There is no release to download yet. To build it you need JDK 21 and the Android SDK:
+
+```sh
+git clone https://github.com/Practicedip13/folivai.git
+cd folivai
+./gradlew :app:assembleDebug
+```
+
+The APKs are saved in `app/build/outputs/apk/debug/`.
+
+If you publish your own version, register it with [Dropbox](https://www.dropbox.com/developers/apps) and [Hardcover](https://hardcover.app/account/developer-apps), and put your own IDs in `gradle.properties`.
+
+## Good to know
+
+- Folivai is a young personal project, so expect rough edges.
+- NovelUpdates has no official way for apps to connect, so Folivai reads its pages using your login. It can stop working if the site changes.
+- PDFs show as pages, so text size and fonts only apply to EPUBs and novels.
+- Password-protected PDFs can't be opened.
+
+Found a problem? [Open an issue](https://github.com/Practicedip13/folivai/issues) here, not with Mihon. Its team doesn't maintain Folivai.
+
+## Credits
+
+Folivai stands on other people's open-source work:
+
+- [Mihon](https://github.com/mihonapp/mihon) and Tachiyomi, the app Folivai is built from, and [everyone who contributed to it](https://github.com/mihonapp/mihon/graphs/contributors)
+- [LNReader](https://github.com/lnreader/lnreader), for the text reader and novel extensions
+- [Tsundoku](https://github.com/tsundoku-otaku/tsundoku), for the NovelUpdates tracker
+- [Open English WordNet](https://github.com/globalwordnet/english-wordnet), for the dictionary
+
+Folivai isn't affiliated with these projects or with any of the services and content providers it can connect to. It hosts no content.
+
+The books in the screenshots are public-domain classics.
+
+## Licence
 
 <pre>
 Copyright © 2015 Javier Tomás
@@ -82,5 +109,3 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 </pre>
-
-</div>
