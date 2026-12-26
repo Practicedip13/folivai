@@ -41,6 +41,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import mihon.core.archive.EpubText
 import mihon.core.archive.epubReader
 import mihon.core.metro.AppCoroutineScope
 import tachiyomi.core.common.i18n.stringResource
@@ -212,9 +213,11 @@ class TextReaderViewModel(
         book = opened
         state.update {
             it.copy(
-                sections = opened.sections.mapIndexed { i, section ->
-                    section.title ?: context.stringResource(MR.strings.text_reader_section, i + 1)
-                },
+                sections = TextContents.namesOf(
+                    titles = opened.sections.map(EpubText.Section::title),
+                    start = context.stringResource(MR.strings.text_reader_start),
+                    untitled = { number -> context.stringResource(MR.strings.text_reader_section, number) },
+                ),
                 hasPreviousChapter = index > 0,
                 hasNextChapter = index < chapters.lastIndex,
             )

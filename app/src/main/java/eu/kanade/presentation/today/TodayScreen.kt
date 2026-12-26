@@ -53,9 +53,9 @@ import kotlinx.datetime.toKotlinDayOfWeek
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.AutoStories
 import mihon.icons.materialsymbols.rounded.Download
+import mihon.icons.materialsymbols.rounded.EditNote
 import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Folder
-import mihon.icons.materialsymbols.rounded.FormatQuote
 import mihon.icons.materialsymbols.rounded.History
 import mihon.icons.materialsymbols.rounded.QueryStats
 import tachiyomi.domain.highlight.model.HighlightWithBook
@@ -97,7 +97,7 @@ fun TodayScreen(
                 title = stringResource(MR.strings.relative_time_today),
                 actions = {
                     IconButton(onClick = onOpenNotebook) {
-                        Icon(MaterialSymbols.Rounded.FormatQuote, stringResource(MR.strings.label_notebook))
+                        Icon(MaterialSymbols.Rounded.EditNote, stringResource(MR.strings.label_notebook))
                     }
                     IconButton(onClick = onOpenHistory) {
                         Icon(MaterialSymbols.Rounded.History, stringResource(MR.strings.label_recent_manga))

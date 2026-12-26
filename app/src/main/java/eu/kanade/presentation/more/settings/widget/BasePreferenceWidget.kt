@@ -115,7 +115,8 @@ internal fun PreferenceIcon(icon: ImageVector, tint: Color = MaterialTheme.color
 internal fun Modifier.cardSegment(index: Int, count: Int): Modifier {
     val top = if (index == 0) CardCorner else 0.dp
     val bottom = if (index == count - 1) CardCorner else 0.dp
-    return padding(horizontal = 12.dp)
+    return fillMaxWidth()
+        .padding(horizontal = 16.dp)
         .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
         .background(MaterialTheme.colorScheme.surfaceContainerLow)
 }

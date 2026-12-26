@@ -37,7 +37,7 @@ inline fun ComponentActivity.setComposeContent(
     setContent(parent) {
         FolivaiTheme {
             CompositionLocalProvider(
-                LocalTextStyle provides MaterialTheme.typography.bodySmall,
+                LocalTextStyle provides MaterialTheme.typography.bodyMedium,
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
                 LocalMetroViewModelFactory provides appGraph.viewModelFactory,
                 LocalUriHandler provides remember { ToastingUriHandler(this) },
@@ -55,7 +55,7 @@ fun ComposeView.setComposeContent(
     setContent {
         FolivaiTheme {
             CompositionLocalProvider(
-                LocalTextStyle provides MaterialTheme.typography.bodySmall,
+                LocalTextStyle provides MaterialTheme.typography.bodyMedium,
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
                 LocalUriHandler provides remember { ToastingUriHandler(context) },
             ) {

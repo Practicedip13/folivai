@@ -36,7 +36,7 @@ internal fun LibraryComfortableGrid(
             MangaComfortableGridItem(
                 isSelected = manga.id in selection,
                 title = manga.title,
-                progress = libraryItem.progress,
+                progress = libraryItem.progress ?: 0f,
                 coverData = MangaCover(
                     mangaId = manga.id,
                     sourceId = manga.source,

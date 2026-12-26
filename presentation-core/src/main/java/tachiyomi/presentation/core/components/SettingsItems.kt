@@ -397,7 +397,14 @@ fun TextItem(label: String, initialValue: String, onChange: (String) -> Unit) {
 @Composable
 fun SettingsChipRow(labelRes: StringResource, content: @Composable FlowRowScope.() -> Unit) {
     Column {
-        HeadingItem(labelRes)
+        Text(
+            text = stringResource(labelRes),
+            modifier = Modifier.padding(
+                horizontal = SettingsItemsPaddings.Horizontal,
+                vertical = SettingsItemsPaddings.Vertical,
+            ),
+            style = MaterialTheme.typography.titleSmall,
+        )
         FlowRow(
             modifier = Modifier.padding(
                 start = SettingsItemsPaddings.Horizontal,

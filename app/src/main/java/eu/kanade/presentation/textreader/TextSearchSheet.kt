@@ -48,7 +48,7 @@ fun TextSearchSheet(
     val focusRequester = remember { FocusRequester() }
     var query by rememberSaveable { mutableStateOf(search.query) }
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
-        Column(modifier = Modifier.fillMaxHeight(0.9f)) {
+        Column(modifier = Modifier.fillMaxHeight()) {
             OutlinedTextField(
                 value = query,
                 onValueChange = {
@@ -73,6 +73,7 @@ fun TextSearchSheet(
                         }
                     }
                 },
+                textStyle = MaterialTheme.typography.bodyLarge,
                 singleLine = true,
                 shape = MaterialTheme.shapes.extraLarge,
             )

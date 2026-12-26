@@ -40,7 +40,7 @@ fun DictionarySheet(word: String?, onDismissRequest: () -> Unit) {
             onType = viewModel::type,
             onLookUp = viewModel::lookUp,
             onGoBack = viewModel::goBack,
-            modifier = Modifier.fillMaxHeight(if (word == null) 0.9f else 0.6f),
+            modifier = Modifier.fillMaxHeight(if (word == null) 1f else 0.67f),
             asksForWord = word == null,
         )
     }

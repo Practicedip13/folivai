@@ -218,6 +218,7 @@
     <string name="text_reader_only_epub">Only EPUB and PDF files can be read as a novel or book. If this is a comic or manga, use Change type in its menu.</string>
     <string name="text_reader_empty">This EPUB has no text to show</string>
     <string name="text_reader_section">Section %1$d</string>
+    <string name="text_reader_start">Start of the book</string>
     <string name="text_reader_contents">Contents</string>
     <string name="text_reader_previous">Previous</string>
     <string name="text_reader_percent">%1$d%%</string>
@@ -280,7 +281,7 @@
     <string name="paper_finished_book">Finished the book</string>
     <string name="paper_page">Page</string>
     <string name="paper_page_range">0 to %1$d</string>
-    <string name="paper_minutes">Minutes read</string>
+    <string name="paper_minutes">Minutes</string>
     <string name="paper_add_quote">Add a quote</string>
     <string name="paper_discard">Discard session</string>
     <string name="paper_discard_message">Discard the time on the timer? Your page stays as it is.</string>

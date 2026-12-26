@@ -19,6 +19,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.LogoHeader
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.cardSegment
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
@@ -56,6 +57,7 @@ fun AboutScreen() {
     var isCheckingUpdates by remember { mutableStateOf(false) }
     val crashLogUtil = remember { context.appGraph.crashLogUtil }
     val is24HourSystem = rememberIs24HourSystem()
+    val rowCount = if (updaterEnabled) 3 else 2
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -80,6 +82,7 @@ fun AboutScreen() {
 
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.cardSegment(0, rowCount),
                     title = stringResource(MR.strings.version),
                     // Keyed on the system 12/24h setting, which can change while the app is backgrounded.
                     // Date/time prefs only change in Appearance, which recreates this screen on return.
@@ -96,6 +99,7 @@ fun AboutScreen() {
             if (updaterEnabled) {
                 item {
                     TextPreferenceWidget(
+                        modifier = Modifier.cardSegment(1, rowCount),
                         title = stringResource(MR.strings.check_for_updates),
                         widget = {
                             AnimatedVisibility(visible = isCheckingUpdates) {
@@ -134,6 +138,7 @@ fun AboutScreen() {
 
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.cardSegment(rowCount - 1, rowCount),
                     title = stringResource(MR.strings.licenses),
                     onPreferenceClick = { navigator.push(OpenSourceLicensesRoute) },
                 )

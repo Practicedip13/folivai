@@ -38,12 +38,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.viewinterop.AndroidView
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.dictionary.DictionarySheet
 import eu.kanade.presentation.notebook.HighlightSheet
+import eu.kanade.tachiyomi.ui.textreader.TextContents
 import eu.kanade.tachiyomi.ui.textreader.TextReaderPreferences
 import eu.kanade.tachiyomi.ui.textreader.TextReaderViewModel
 import eu.kanade.tachiyomi.util.system.copyToClipboard
@@ -167,7 +170,9 @@ fun TextReaderScreen(
 
     when (state.dialog) {
         TextReaderViewModel.Dialog.Contents -> ContentsSheet(
-            sections = if (state.listsChapters) state.chapters else state.sections,
+            entries = remember(state.listsChapters, state.chapters, state.sections) {
+                if (state.listsChapters) state.chapters.withIndex().toList() else TextContents.entriesOf(state.sections)
+            },
             current = if (state.listsChapters) state.chapter else state.section,
             onSelect = {
                 viewModel.showDialog(null)
@@ -279,23 +284,35 @@ private fun BottomBar(state: TextReaderViewModel.State, viewModel: TextReaderVie
 
 @Composable
 private fun ContentsSheet(
-    sections: List<String>,
+    entries: List<IndexedValue<String>>,
     current: Int,
     onSelect: (Int) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
-        LazyColumn(state = rememberLazyListState(initialFirstVisibleItemIndex = current)) {
-            itemsIndexed(sections) { index, title ->
-                Text(
-                    text = title,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onSelect(index) }
-                        .padding(horizontal = MaterialTheme.padding.large, vertical = MaterialTheme.padding.medium),
-                    color = if (index == current) MaterialTheme.colorScheme.primary else Color.Unspecified,
-                    fontWeight = if (index == current) FontWeight.Bold else null,
-                )
+        val open = entries.indexOfLast { it.index <= current }
+        Column {
+            Text(
+                text = stringResource(MR.strings.text_reader_contents),
+                modifier = Modifier
+                    .padding(horizontal = MaterialTheme.padding.large)
+                    .padding(top = MaterialTheme.padding.large, bottom = MaterialTheme.padding.small)
+                    .semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            LazyColumn(state = rememberLazyListState(initialFirstVisibleItemIndex = open.coerceAtLeast(0))) {
+                itemsIndexed(entries) { position, (index, title) ->
+                    Text(
+                        text = title,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(index) }
+                            .padding(horizontal = MaterialTheme.padding.large, vertical = MaterialTheme.padding.medium),
+                        color = if (position == open) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                        fontWeight = if (position == open) FontWeight.Bold else null,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
             }
         }
     }

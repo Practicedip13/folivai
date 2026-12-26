@@ -29,8 +29,8 @@ import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Dictionary
 import mihon.icons.materialsymbols.rounded.Download
+import mihon.icons.materialsymbols.rounded.EditNote
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
-import mihon.icons.materialsymbols.rounded.FormatQuote
 import mihon.icons.materialsymbols.rounded.History
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
@@ -72,12 +72,12 @@ fun MoreScreen(
         ) {
             item {
                 Column(
-                    modifier = Modifier.padding(horizontal = TileSpacing),
+                    modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
                     verticalArrangement = Arrangement.spacedBy(TileSpacing),
                 ) {
                     TileRow {
                         Tile(
-                            icon = MaterialSymbols.Rounded.FormatQuote,
+                            icon = MaterialSymbols.Rounded.EditNote,
                             title = stringResource(MR.strings.label_notebook),
                             onClick = onClickNotebook,
                         )

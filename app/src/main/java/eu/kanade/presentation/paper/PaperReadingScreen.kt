@@ -51,7 +51,7 @@ import eu.kanade.tachiyomi.ui.paper.PaperReadingViewModel.Dialog
 import kotlinx.coroutines.delay
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Delete
-import mihon.icons.materialsymbols.rounded.FormatQuote
+import mihon.icons.materialsymbols.rounded.EditNote
 import mihon.icons.materialsymbols.rounded.Numbers
 import tachiyomi.domain.reading.model.PaperSession
 import tachiyomi.i18n.MR
@@ -222,7 +222,7 @@ private fun Actions(state: PaperReadingViewModel.State, viewModel: PaperReadingV
             }
         }
         TextButton(onClick = { viewModel.showDialog(Dialog.Quote) }) {
-            Icon(MaterialSymbols.Rounded.FormatQuote, contentDescription = null)
+            Icon(MaterialSymbols.Rounded.EditNote, contentDescription = null)
             Text(
                 text = stringResource(MR.strings.paper_add_quote),
                 modifier = Modifier.padding(start = MaterialTheme.padding.small),
@@ -258,22 +258,27 @@ private fun FinishDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
             ) {
-                if (pageCount != null) {
+                // Side by side, both stay in sight above the keyboard
+                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
+                    if (pageCount != null) {
+                        NumberField(
+                            value = page,
+                            onValueChange = { page = it },
+                            label = stringResource(MR.strings.paper_page),
+                            modifier = Modifier.weight(1f),
+                            isError = page.isNotEmpty() && !isPageValid,
+                            supportingText = stringResource(MR.strings.paper_page_range, pageCount),
+                            isAskedFirst = true,
+                        )
+                    }
                     NumberField(
-                        value = page,
-                        onValueChange = { page = it },
-                        label = stringResource(MR.strings.paper_page),
-                        isError = page.isNotEmpty() && !isPageValid,
-                        supportingText = stringResource(MR.strings.paper_page_range, pageCount),
-                        isAskedFirst = true,
+                        value = minutes,
+                        onValueChange = { minutes = it },
+                        label = stringResource(MR.strings.paper_minutes),
+                        modifier = Modifier.weight(1f),
+                        isError = !areMinutesValid,
                     )
                 }
-                NumberField(
-                    value = minutes,
-                    onValueChange = { minutes = it },
-                    label = stringResource(MR.strings.paper_minutes),
-                    isError = !areMinutesValid,
-                )
                 if (pageCount != null) {
                     OutlinedButton(
                         onClick = { viewModel.finish(pageCount, minuteCount ?: 0) },
@@ -350,6 +355,7 @@ private fun QuoteDialog(startPage: Int, onConfirm: (String, String, Int?) -> Uni
                 OutlinedTextField(
                     value = quote,
                     onValueChange = { quote = it },
+                    modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(MR.strings.highlight_quote)) },
                     minLines = 3,
                     maxLines = 6,
@@ -358,11 +364,17 @@ private fun QuoteDialog(startPage: Int, onConfirm: (String, String, Int?) -> Uni
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
+                    modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(MR.strings.highlight_note)) },
                     maxLines = 3,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 )
-                NumberField(value = page, onValueChange = { page = it }, label = stringResource(MR.strings.paper_page))
+                NumberField(
+                    value = page,
+                    onValueChange = { page = it },
+                    label = stringResource(MR.strings.paper_page),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
         confirmButton = {
@@ -396,6 +408,7 @@ private fun NumberField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
+    modifier: Modifier = Modifier,
     isError: Boolean = false,
     supportingText: String? = null,
     isAskedFirst: Boolean = false,
@@ -414,7 +427,7 @@ private fun NumberField(
                 onValueChange(changed.text)
             }
         },
-        modifier = Modifier.focusRequester(focusRequester),
+        modifier = modifier.focusRequester(focusRequester),
         label = { Text(label) },
         supportingText = supportingText?.let { { Text(it) } },
         isError = isError,

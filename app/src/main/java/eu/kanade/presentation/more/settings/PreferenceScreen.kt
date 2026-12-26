@@ -88,11 +88,16 @@ fun PreferenceScreen(
                     val after = items.drop(i + 1).takeWhile {
                         it is Preference.PreferenceItem<*, *>
                     }.count { it.visible }
-                    Box(Modifier.cardSegment(before, before + 1 + after)) {
-                        PreferenceItem(
-                            item = preference,
-                            highlightKey = highlightKey,
-                        )
+                    Column {
+                        Box(Modifier.cardSegment(before, before + 1 + after)) {
+                            PreferenceItem(
+                                item = preference,
+                                highlightKey = highlightKey,
+                            )
+                        }
+                        if (after == 0 && i < items.lastIndex) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
                     }
                 }
             }

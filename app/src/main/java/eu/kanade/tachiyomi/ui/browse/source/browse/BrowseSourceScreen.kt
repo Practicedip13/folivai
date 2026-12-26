@@ -135,7 +135,7 @@ fun BrowseSourceScreen(
                 Row(
                     modifier = Modifier
                         .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = MaterialTheme.padding.small),
+                        .padding(horizontal = MaterialTheme.padding.medium),
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
                 ) {
                     FilterChip(

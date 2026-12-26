@@ -4,10 +4,12 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,7 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
@@ -129,6 +131,7 @@ private fun SearchField(
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onLookUp(query) }),
+        textStyle = MaterialTheme.typography.bodyLarge,
         singleLine = true,
         shape = MaterialTheme.shapes.extraLarge,
     )
@@ -160,12 +163,10 @@ private fun NotFound(word: String) {
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
         Text(stringResource(MR.strings.dictionary_not_found, word))
-        TextButton(
+        TextLink(
+            text = stringResource(MR.strings.dictionary_search_web),
             onClick = { context.openInBrowser(WIKTIONARY_URL + Uri.encode(word)) },
-            contentPadding = PaddingValues(),
-        ) {
-            Text(stringResource(MR.strings.dictionary_search_web))
-        }
+        )
     }
 }
 
@@ -243,10 +244,28 @@ private fun Entry(entry: DictionaryEntry, onLookUp: (String) -> Unit) {
             )
         }
         if (shown.size < entry.meanings.size) {
-            TextButton(onClick = { showsAll = true }, contentPadding = PaddingValues()) {
-                Text(stringResource(MR.strings.dictionary_show_all, entry.meanings.size))
-            }
+            TextLink(
+                text = stringResource(MR.strings.dictionary_show_all, entry.meanings.size),
+                onClick = { showsAll = true },
+            )
         }
+    }
+}
+
+/** Unlike a button, it starts where the text above it does. */
+@Composable
+private fun TextLink(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text = text,
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
