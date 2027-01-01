@@ -160,5 +160,5 @@ internal fun Modifier.highlightBackground(highlighted: Boolean): Modifier {
 internal val TrailingWidgetBuffer = 16.dp
 internal val PrefsHorizontalPadding = 16.dp
 internal val PrefsVerticalPadding = 16.dp
-internal val TitleFontSize = 16.sp
+internal val TitleFontSize = 15.sp
 internal val DisabledAlpha = 0.38f

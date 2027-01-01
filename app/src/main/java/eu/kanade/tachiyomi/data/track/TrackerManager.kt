@@ -6,7 +6,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
 import eu.kanade.tachiyomi.data.track.hardcover.Hardcover
 import eu.kanade.tachiyomi.data.track.myanimelist.MyAnimeList
-import eu.kanade.tachiyomi.data.track.novelupdates.NovelUpdates
+import eu.kanade.tachiyomi.data.track.novellist.NovelList
 import kotlinx.coroutines.flow.combine
 import tachiyomi.domain.manga.model.ContentType
 
@@ -15,14 +15,14 @@ import tachiyomi.domain.manga.model.ContentType
 class TrackerManager(
     val myAnimeList: MyAnimeList,
     val aniList: Anilist,
-    val novelUpdates: NovelUpdates,
+    val novelList: NovelList,
     val hardcover: Hardcover,
 ) {
 
     val trackers = listOf<Tracker>(
         myAnimeList,
         aniList,
-        novelUpdates,
+        novelList,
         hardcover,
     )
 

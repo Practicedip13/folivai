@@ -29,7 +29,7 @@ fun LazyItemScope.SectionCard(
                 .padding(horizontal = MaterialTheme.padding.large)
                 .semantics { heading() },
             text = stringResource(titleRes),
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp),
         )
     }
 

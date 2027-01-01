@@ -15,10 +15,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
@@ -69,7 +69,9 @@ class TodayViewModel(
         library,
         getPaperBookPages.subscribe(),
     ) { history, _, pageCounts -> history to pageCounts }
-        .mapLatest { (history, pageCounts) ->
+        // Not mapLatest: changes that keep coming, as in a library update, would keep the list from ever being finished
+        .conflate()
+        .map { (history, pageCounts) ->
             history.mapNotNull { getProgress(it, pageCounts[it.mangaId]) }.take(MAX_IN_PROGRESS)
         }
 

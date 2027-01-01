@@ -16,7 +16,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Folivai: Add a text reader for novels and EPUB books with read aloud, search, highlights and notes
 - Folivai: Add LNReader novel extensions
 - Folivai: Add EPUB and PDF books from a folder on the device or from Dropbox
-- Folivai: Add Hardcover and NovelUpdates trackers
+- Folivai: Add Hardcover and NovelList trackers
 - Folivai: Add paper books with a reading timer, page logging and quotes
 - Folivai: Add a Today page, a notebook, a yearly reading goal, half-star ratings, and import from Goodreads and StoryGraph
 - Folivai: Add an offline English dictionary that opens over the page you are reading
@@ -52,6 +52,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 ### Changed
 - Folivai: Rename the app, give it its own app ID, icon, colour themes and look
 - Folivai: Replace the More tab with a You page and rename Browse to Discover
+- Folivai: Make the text a little smaller
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
 - Keep online chapters cached for a day instead of up to a size limit ([@AntsyLich](https://github.com/AntsyLich))
 - Apply the reader's grayscale and inverted colors to pages only, not to transition, loading and error pages ([@AntsyLich](https://github.com/AntsyLich))
@@ -75,6 +76,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Remove the "Refresh library covers" advanced setting, since a library update with "Automatically refresh metadata" turned on does the same ([@AntsyLich](https://github.com/AntsyLich))
 
 ### Fixed
+- Folivai: Fix titles on the Today page flickering while the library is updating
 - Folivai: Fix downloaded chapters showing as not downloaded after installing their extension
 - Folivai: Show "No Internet connection" for novel sources instead of a technical error
 - Folivai: Fix settings cards with a missing corner, very small text and covers, cards and chips that didn't line up

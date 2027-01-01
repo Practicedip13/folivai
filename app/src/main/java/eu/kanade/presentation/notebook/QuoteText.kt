@@ -39,8 +39,8 @@ fun QuoteText(
         overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.bodyLarge.copy(
             fontFamily = BookFontFamily,
-            fontSize = 17.sp,
-            lineHeight = 27.sp,
+            fontSize = 16.sp,
+            lineHeight = 25.sp,
         ),
     )
 }

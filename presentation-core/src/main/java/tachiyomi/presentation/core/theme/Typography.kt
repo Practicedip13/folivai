@@ -8,4 +8,4 @@ import androidx.compose.ui.unit.sp
 
 val Typography.header: TextStyle
     @Composable
-    get() = titleLarge.copy(color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp)
+    get() = titleLarge.copy(color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)

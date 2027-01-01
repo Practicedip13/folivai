@@ -25,7 +25,7 @@ fun PreferenceGroupHeader(title: String, highlighted: Boolean = false) {
         Text(
             text = title,
             modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp),
         )
     }
 }

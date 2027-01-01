@@ -44,10 +44,11 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.anilist.AnilistApi
 import eu.kanade.tachiyomi.data.track.myanimelist.MyAnimeListApi
-import eu.kanade.tachiyomi.data.track.novelupdates.NovelUpdatesApi
+import eu.kanade.tachiyomi.data.track.novellist.NovelListApi
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,9 +76,17 @@ data object SettingsTrackingScreen : SearchableSettings {
         val trackPreferences = remember { context.appGraph.trackPreferences }
         val trackerManager = remember { context.appGraph.trackerManager }
 
-        val novelUpdatesLogin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            val loggedIn = trackerManager.novelUpdates.completeLogin()
-            context.toast(if (loggedIn) MR.strings.login_success else MR.strings.novelupdates_login_incomplete)
+        val scope = rememberCoroutineScope()
+        val novelListLogin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            scope.launch {
+                try {
+                    val loggedIn = trackerManager.novelList.completeLogin()
+                    context.toast(if (loggedIn) MR.strings.login_success else MR.strings.novellist_login_incomplete)
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    context.toast(e.message)
+                }
+            }
         }
 
         var dialog by remember { mutableStateOf<Any?>(null) }
@@ -124,17 +133,17 @@ data object SettingsTrackingScreen : SearchableSettings {
                         logout = { dialog = LogoutDialog(trackerManager.aniList) },
                     ),
                     Preference.PreferenceItem.TrackerPreference(
-                        tracker = trackerManager.novelUpdates,
+                        tracker = trackerManager.novelList,
                         login = {
-                            novelUpdatesLogin.launch(
+                            novelListLogin.launch(
                                 WebViewActivity.newIntent(
                                     context,
-                                    NovelUpdatesApi.LOGIN_URL,
-                                    title = trackerManager.novelUpdates.name,
+                                    NovelListApi.LOGIN_URL,
+                                    title = trackerManager.novelList.name,
                                 ),
                             )
                         },
-                        logout = { dialog = LogoutDialog(trackerManager.novelUpdates) },
+                        logout = { dialog = LogoutDialog(trackerManager.novelList) },
                     ),
                     Preference.PreferenceItem.TrackerPreference(
                         tracker = trackerManager.hardcover,
@@ -153,7 +162,7 @@ data object SettingsTrackingScreen : SearchableSettings {
                         },
                         logout = { dialog = LogoutDialog(trackerManager.hardcover) },
                     ),
-                    Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.novelupdates_info)),
+                    Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.novellist_info)),
                     Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.hardcover_info)),
                     Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.tracking_info)),
                 ),

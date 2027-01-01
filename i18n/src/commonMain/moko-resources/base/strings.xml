@@ -375,7 +375,7 @@
     <string name="pref_library_summary">Categories, global update, chapter swipe</string>
     <string name="pref_reader_summary">Reading mode, display, navigation</string>
     <string name="pref_downloads_summary">Automatic download, download ahead</string>
-    <string name="pref_tracking_summary">AniList, MyAnimeList, NovelUpdates, Hardcover</string>
+    <string name="pref_tracking_summary">AniList, MyAnimeList, NovelList, Hardcover</string>
     <string name="pref_browse_summary">Sources, extensions, global search</string>
     <string name="pref_backup_summary">Manual &amp; automatic backups, storage space</string>
     <string name="pref_security_summary">App lock, secure screen</string>
@@ -783,11 +783,10 @@
     <string name="pref_auto_update_manga_on_mark_read">Update progress when marked as read</string>
     <string name="services">Trackers</string>
     <string name="tracking_info">One-way sync to update the chapter progress in external tracker services. Set up tracking for individual entries from their tracking button.</string>
-    <string name="novelupdates_info">NovelUpdates has no official app access, so Folivai reads its pages with your login. Log in on its page, then go back to finish. Only Novel entries can use it, and chapter progress is kept as a line in your notes there.</string>
-    <string name="novelupdates_login_incomplete">Not logged in to NovelUpdates yet</string>
-    <string name="novelupdates_login_expired">NovelUpdates: log in again in Settings > Tracking</string>
+    <string name="novellist_login_incomplete">Not logged in to NovelList yet</string>
     <string name="tracking_not_available">No tracker supports this type</string>
     <string name="track_pages">Pages</string>
+    <string name="novellist_info">NovelList tracks Novel entries by chapter. Log in on its page, then go back to finish.</string>
     <string name="hardcover_info">Hardcover tracks entries with the Book type, by the page you are on.</string>
     <string name="enhanced_services">Enhanced trackers</string>
     <string name="enhanced_services_not_installed">Available but source not installed: %s</string>
